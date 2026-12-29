@@ -1,0 +1,1936 @@
+```html
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MANTIK EN" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Crect x='10' y='10' width='108' height='108' rx='22' fill='%231e293b' stroke='%2338bdf8' stroke-width='4'/%3E%3Cpath d='M70 26L34 72h26l-4 30 38-46H68l2-30z' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M70 26L34 72h26l-4 30 38-46H68l2-30z' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <title>MANTIK EN v5 — Ezbersiz Günlük İngilizce</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      margin: 0; padding: 0; min-height: 100dvh; overflow-x: hidden;
+    }
+    body.modal-open { overflow: hidden; }
+    button, a, label, [role="button"] { touch-action: manipulation; user-select: none; }
+    button:active { transform: scale(0.98); }
+    input, textarea, select { font-size: 16px !important; touch-action: manipulation; }
+    .tap { min-height: 44px; min-width: 44px; }
+    .safe-bottom { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+    .safe-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Single Overlay Lock Manager */
+    .overlay-layer { display: none !important; pointer-events: none !important; }
+    .overlay-layer.is-open { display: flex !important; pointer-events: auto !important; }
+
+    /* Tappable Words in Library */
+    .rw {
+      display: inline-block; padding: 1px 3px; margin: 0 1px; border-radius: 6px;
+      cursor: pointer; touch-action: manipulation; transition: background-color 0.12s ease;
+    }
+    .rw:hover, .rw:active { background-color: rgba(56, 189, 248, 0.25); }
+    .rw-saved { border-bottom: 2px dotted #f59e0b; color: #fde68a; }
+    .rw-mastered { color: #86efac; }
+
+    /* Karaoke & Feedback */
+    .karaoke-hi { background-color: rgba(56, 189, 248, 0.30); color: #bae6fd; border-radius: 6px; padding: 0 3px; }
+    .match-wrong { border-color: #ef4444 !important; background-color: rgba(239, 68, 68, 0.24) !important; color: #fca5a5 !important; }
+    .transcript-blur { filter: blur(6px); user-select: none; pointer-events: none; }
+    @keyframes pulseAudio { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    .audio-active { animation: pulseAudio 0.9s ease-in-out infinite; border-color: #38bdf8 !important; color: #38bdf8 !important; }
+  </style>
+</head>
+<body class="bg-[#0f172a] text-[#f8fafc] min-h-[100dvh] flex flex-col">
+
+  <!-- Compact Dismissible Error / Info Banner (Never covers header or nav) -->
+  <div id="app-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[125] w-[94%] max-w-md rounded-2xl px-3.5 py-2.5 border text-xs font-semibold flex items-center justify-between gap-2 shadow-xl bg-slate-900/95 border-sky-400/50 text-sky-100">
+    <span id="app-banner-text" class="truncate"></span>
+    <button type="button" data-action="dismiss-banner" class="px-2 py-1 rounded-lg bg-white/10 font-bold shrink-0">×</button>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[130] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-[#0f172a]/95 backdrop-blur border-b border-slate-800 px-3.5 py-2.5">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-[#0f172a]" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-sm leading-tight truncate">MANTIK <span class="text-sky-400">EN</span> <span class="text-[10px] text-slate-400 font-bold">v5</span></div>
+          <div class="flex items-center gap-1.5 text-[10px] text-slate-400 leading-tight">
+            <span id="save-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+            <span id="save-text">Kaydedildi</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="hdr-streak" class="px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-400 text-[11px] font-bold">🔥 0</span>
+        <button type="button" data-action="open-menu-sub" data-sub="guide" class="tap px-3 rounded-xl bg-sky-400/15 border border-sky-400/35 text-sky-300 text-xs font-bold">Hoca</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-root" class="flex-1 w-full max-w-lg mx-auto px-3.5 pt-4 safe-bottom"></main>
+
+  <!-- 5-Tab Bottom Sticky Navigation -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-[#1e293b]/95 backdrop-blur border-t border-slate-700/80 safe-nav">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-0.5 px-1.5 py-1.5">
+      <button type="button" data-action="switch-tab" data-tab="today" class="nav-btn tap flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-bold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>Bugün</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="lessons" class="nav-btn tap flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-bold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span>Dersler</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="library" class="nav-btn tap flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-bold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+        <span>Kütüphane</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="listening" class="nav-btn tap flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-bold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        <span>Sesli</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="menu" class="nav-btn tap relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-bold">
+        <span id="nav-badge" class="hidden absolute top-1 right-2 px-1 min-w-[16px] h-[16px] rounded-full bg-amber-500 text-[#0f172a] text-[9px] font-extrabold flex items-center justify-center">0</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Menü</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: Level Picker (Skip Test / Choose Level) -->
+  <div id="level-modal" aria-hidden="true" class="overlay-layer fixed inset-0 z-[90] bg-black/75 items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="level-modal">
+    <div class="w-full max-w-md bg-[#1e293b] border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Seviyeni Seç</h3>
+        <button type="button" data-action="close-overlay" data-overlay="level-modal" class="tap w-11 h-11 rounded-xl bg-slate-800 font-bold">×</button>
+      </div>
+      <p class="text-xs text-slate-300">İstediğin noktadan hemen başla. Daha sonra Ayarlar'dan değiştirebilirsin.</p>
+      <div class="space-y-2">
+        <button type="button" data-action="pick-level" data-start="1" class="tap w-full text-left p-3.5 rounded-2xl bg-[#0f172a] border border-slate-700 hover:border-sky-400">
+          <div class="font-extrabold text-sm text-sky-400">A0 · Sıfırdan / Temel</div>
+          <div class="text-[11px] text-slate-400">Ders 1'den başla · Cümle sırasını oturt.</div>
+        </button>
+        <button type="button" data-action="pick-level" data-start="4" class="tap w-full text-left p-3.5 rounded-2xl bg-[#0f172a] border border-slate-700 hover:border-sky-400">
+          <div class="font-extrabold text-sm text-emerald-400">A1 · Biraz Biliyorum</div>
+          <div class="text-[11px] text-slate-400">Ders 4'ten başla (1–3 açık sayılır).</div>
+        </button>
+        <button type="button" data-action="pick-level" data-start="7" class="tap w-full text-left p-3.5 rounded-2xl bg-[#0f172a] border border-slate-700 hover:border-sky-400">
+          <div class="font-extrabold text-sm text-amber-400">A2 · Günlük Konuşma Var</div>
+          <div class="text-[11px] text-slate-400">Ders 7'den başla (1–6 açık sayılır).</div>
+        </button>
+        <button type="button" data-action="pick-level" data-start="10" class="tap w-full text-left p-3.5 rounded-2xl bg-[#0f172a] border border-slate-700 hover:border-sky-400">
+          <div class="font-extrabold text-sm text-violet-300">B1 · Rahatım, Akıcılık İstiyorum</div>
+          <div class="text-[11px] text-slate-400">Ders 10'dan başla (1–9 açık sayılır).</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Restore Backup Code -->
+  <div id="restore-modal" aria-hidden="true" class="overlay-layer fixed inset-0 z-[92] bg-black/75 items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="restore-modal">
+    <div class="w-full max-w-md bg-[#1e293b] border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Yedek Kodundan Geri Yükle</h3>
+        <button type="button" data-action="close-overlay" data-overlay="restore-modal" class="tap w-11 h-11 rounded-xl bg-slate-800 font-bold">×</button>
+      </div>
+      <p class="text-xs text-slate-300">Eski sürümden kopyaladığın <strong>MANTIKEN5:...</strong> kodunu veya JSON yedeğini buraya yapıştır.</p>
+      <textarea id="restore-code-input" rows="4" placeholder="MANTIKEN5:..." class="w-full bg-[#0f172a] border border-slate-700 rounded-xl p-3 text-xs outline-none focus:border-sky-400"></textarea>
+      <button type="button" data-action="apply-restore-code" class="tap w-full rounded-xl bg-emerald-500 text-[#0f172a] font-extrabold text-sm">Geri Yükle ve Devam Et</button>
+    </div>
+  </div>
+
+  <!-- SHEET: Tappable Word Dictionary -->
+  <div id="word-sheet" aria-hidden="true" class="overlay-layer fixed inset-0 z-[88] bg-black/70 items-end justify-center" data-backdrop="word-sheet">
+    <div class="w-full max-w-lg bg-[#1e293b] border-t border-slate-700 rounded-t-3xl max-h-[84dvh] flex flex-col">
+      <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-2.5 mb-1"></div>
+      <div id="word-sheet-body" class="p-4 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Custom Card -->
+  <div id="custom-modal" aria-hidden="true" class="overlay-layer fixed inset-0 z-[89] bg-black/75 items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="custom-modal">
+    <div class="w-full max-w-md bg-[#1e293b] border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Kendi Cümleni / Kelimeni Ekle</h3>
+        <button type="button" data-action="close-overlay" data-overlay="custom-modal" class="tap w-11 h-11 rounded-xl bg-slate-800 font-bold">×</button>
+      </div>
+      <form id="custom-form" class="space-y-3">
+        <input id="cc-en" required type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="İngilizce (Örn: I'll figure it out)" class="w-full bg-[#0f172a] border border-slate-700 rounded-xl px-3.5 py-3 outline-none focus:border-sky-400" />
+        <input id="cc-tr" required type="text" autocomplete="off" placeholder="Türkçe (Örn: Bir yolunu bulurum)" class="w-full bg-[#0f172a] border border-slate-700 rounded-xl px-3.5 py-3 outline-none focus:border-sky-400" />
+        <select id="cc-cat" class="w-full bg-[#0f172a] border border-slate-700 rounded-xl px-3.5 py-3 outline-none">
+          <option value="Kendi Eklediklerim">Kendi Eklediklerim</option>
+          <option value="Hazır Kalıplar">Hazır Kalıplar</option>
+          <option value="Çekirdek Fiiller">Çekirdek Fiiller</option>
+          <option value="Sokak Dili">Sokak Dili</option>
+        </select>
+        <button type="submit" class="tap w-full rounded-xl bg-emerald-500 text-[#0f172a] font-extrabold text-sm">Kasaya ve Tekrar Listesine Ekle</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Custom Confirm (Never window.confirm/alert) -->
+  <div id="confirm-modal" aria-hidden="true" class="overlay-layer fixed inset-0 z-[95] bg-black/75 items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="confirm-modal">
+    <div class="w-full max-w-sm bg-[#1e293b] border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+      <div id="confirm-title" class="font-extrabold text-base">Emin misin?</div>
+      <div id="confirm-body" class="text-xs text-slate-300 leading-relaxed"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-action="close-overlay" data-overlay="confirm-modal" class="tap rounded-xl bg-slate-800 border border-slate-700 text-sm font-bold text-slate-200">Vazgeç</button>
+        <button type="button" id="confirm-ok" data-action="exec-confirm" class="tap rounded-xl bg-rose-500 text-white text-sm font-bold">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+"use strict";
+
+// ============================================================
+// 1. CANONICAL STORAGE, AUTO-MIGRATION & UTF-8 SAFE BACKUP CODE
+// ============================================================
+const STORAGE_KEY = "mantik_en_state_v5";
+const LEGACY_KEYS = ["mantik_en_state_v4", "mantik_en_state_v3", "mantik_en_state_v2", "mantik_en_state", "mantik_en_v1"];
+const BACKUP_PREFIX = "MANTIKEN5:";
+const SRS_DAYS = [1, 3, 7, 21, 45];
+const SRS_MS = [86400000, 3 * 86400000, 7 * 86400000, 21 * 86400000, 45 * 86400000];
+
+let memFallback = null;
+let confirmCb = null;
+let flashTimer = null;
+let karaokeTimer = null;
+let audioMap = {};
+let audioSeq = 0;
+
+// Ephemeral UI state
+let menuSub = "hub"; // hub | srs | vault | dialogues | mistakes | stats | guide | settings
+let lessonsFilter = "all";
+let lessonAllCards = false;
+let libLevelFilter = "all";
+let activeReader = null; // { bookId, chIdx }
+let readerUI = {}; // { [sk]: { showTr, showTry, draft, fb } }
+let activeWordInfo = null;
+let vaultSearch = "";
+let vaultCat = "Tümü";
+let srsMode = "full"; // full | quick5
+let listenReveal = false;
+let listenFeedback = null;
+let guideAnswer = null;
+let generatedBackupCode = "";
+
+const DEFAULT_STATE = {
+  version: 5,
+  activeTab: "today",
+  placementCompleted: false,
+  placementResult: null,
+  unlockedLessons: [1],
+  lessonMastery: {}, // { [id]: pct }
+  savedWords: [],    // { key, word, lemma, pos, tr, usage, ex, lookupCount, mastery, box, nextDue, bookTitle }
+  srsQueue: [],      // { id, en, tr, cat, box, nextDue }
+  customVocab: [],   // { id, en, tr, cat }
+  mistakes: [],      // { id, prompt, ideal, userAns, reason, source, createdAt }
+  streak: 0,
+  lastActiveDate: null,
+  xp: 0,
+  dailyStats: { date: null, warmupDone: false, lessonDone: false, readDone: false, dialogueDone: false, answered: 0, correct: 0 },
+  library: { lastBookId: null, lastChIdx: 0, completedChapters: {} },
+  settings: { audioSpeed: 0.85, typoTolerance: true, autoSaveWords: true, previewUnlock: false },
+  activePlacement: null,
+  activeLesson: null,
+  activeDialogue: null,
+  activeSrs: null,
+  activeListening: { passageId: "l1", draft: "" },
+  lastSavedAt: null
+};
+
+function clone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function readRaw(k) {
+  try { return window.localStorage.getItem(k); } catch (e) { return memFallback; }
+}
+function writeRaw(k, v) {
+  memFallback = v;
+  try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; }
+}
+
+function deepMergeState(parsed) {
+  const base = clone(DEFAULT_STATE);
+  if (!parsed || typeof parsed !== "object") return base;
+  const doneFlag = !!(parsed.placementCompleted || parsed.placementDone);
+  return {
+    ...base,
+    ...parsed,
+    version: 5,
+    placementCompleted: doneFlag,
+    unlockedLessons: Array.isArray(parsed.unlockedLessons) && parsed.unlockedLessons.length ? parsed.unlockedLessons : [1],
+    lessonMastery: parsed.lessonMastery && typeof parsed.lessonMastery === "object" ? parsed.lessonMastery : {},
+    savedWords: Array.isArray(parsed.savedWords) ? parsed.savedWords : [],
+    srsQueue: Array.isArray(parsed.srsQueue) ? parsed.srsQueue : [],
+    customVocab: Array.isArray(parsed.customVocab) ? parsed.customVocab : [],
+    mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
+    dailyStats: { ...base.dailyStats, ...(parsed.dailyStats || {}) },
+    library: {
+      ...base.library,
+      ...(parsed.library || {}),
+      completedChapters: (parsed.library && parsed.library.completedChapters) ? parsed.library.completedChapters : {}
+    },
+    settings: { ...base.settings, ...(parsed.settings || {}) },
+    activeListening: { ...base.activeListening, ...(parsed.activeListening || {}) }
+  };
+}
+
+let migratedBannerMsg = null;
+function loadAndMigrate() {
+  const rawV5 = readRaw(STORAGE_KEY);
+  if (rawV5) {
+    try { return deepMergeState(JSON.parse(rawV5)); } catch (e) { return clone(DEFAULT_STATE); }
+  }
+  for (const lk of LEGACY_KEYS) {
+    const oldRaw = readRaw(lk);
+    if (oldRaw) {
+      try {
+        const merged = deepMergeState(JSON.parse(oldRaw));
+        writeRaw(STORAGE_KEY, JSON.stringify(merged));
+        migratedBannerMsg = "Eski ilerlemen otomatik olarak v5'e taşındı!";
+        return merged;
+      } catch (e) {}
+    }
+  }
+  return clone(DEFAULT_STATE);
+}
+
+let state = loadAndMigrate();
+
+function saveState(updateUI = true) {
+  state.lastSavedAt = Date.now();
+  const ok = writeRaw(STORAGE_KEY, JSON.stringify(state));
+  const dot = document.getElementById("save-dot");
+  const txt = document.getElementById("save-text");
+  if (dot && txt) {
+    dot.className = "w-1.5 h-1.5 rounded-full inline-block " + (ok ? "bg-emerald-500" : "bg-amber-500");
+    txt.textContent = ok ? "Kaydedildi" : "Bellekte";
+  }
+  if (updateUI) updateChrome();
+}
+
+// UTF-8 safe Base64 encode/decode for Turkish characters
+function encodeBackupCode(obj) {
+  const json = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(json);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return BACKUP_PREFIX + btoa(bin);
+}
+
+function decodeBackupInput(rawInput) {
+  let s = String(rawInput || "").trim();
+  if (!s) throw new Error("Boş kod girdin.");
+  if (s.startsWith("{")) return JSON.parse(s);
+  if (s.startsWith(BACKUP_PREFIX)) s = s.slice(BACKUP_PREFIX.length);
+  const bin = atob(s.replace(/\s+/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const json = new TextDecoder().decode(bytes);
+  return JSON.parse(json);
+}
+
+function copyTextSafe(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast("Yedek kodu kopyalandı!", "success");
+    }).catch(() => fallbackExecCopy(text));
+  } else {
+    fallbackExecCopy(text);
+  }
+}
+
+function fallbackExecCopy(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    showToast("Yedek kodu kopyalandı!", "success");
+  } catch (e) {
+    showToast("Kodu kutudan elle seçip kopyalayabilirsin.", "warn");
+  }
+}
+
+// ============================================================
+// 2. OVERLAY LOCK CONTROLLER, BANNERS & TOASTS
+// ============================================================
+const OVERLAYS = ["level-modal", "restore-modal", "word-sheet", "custom-modal", "confirm-modal"];
+
+function syncOverlayLocks() {
+  let any = false;
+  for (const id of OVERLAYS) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const open = el.classList.contains("is-open");
+    el.setAttribute("aria-hidden", open ? "false" : "true");
+    if (open) any = true;
+  }
+  document.body.classList.toggle("modal-open", any);
+}
+function openOverlay(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.add("is-open"); syncOverlayLocks(); }
+}
+function closeOverlay(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove("is-open"); syncOverlayLocks(); }
+}
+function closeAllOverlays() {
+  for (const id of OVERLAYS) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("is-open");
+  }
+  syncOverlayLocks();
+}
+
+function showBanner(msg, isError = false) {
+  const b = document.getElementById("app-banner");
+  const t = document.getElementById("app-banner-text");
+  if (!b || !t) return;
+  b.className = "fixed top-16 left-1/2 -translate-x-1/2 z-[125] w-[94%] max-w-md rounded-2xl px-3.5 py-2.5 border text-xs font-semibold flex items-center justify-between gap-2 shadow-xl " +
+    (isError ? "bg-rose-950/95 border-rose-500/60 text-rose-100" : "bg-slate-900/95 border-sky-400/50 text-sky-100");
+  t.textContent = String(msg);
+  b.classList.remove("hidden");
+}
+
+function showToast(msg, type = "info") {
+  const box = document.getElementById("toast-box");
+  if (!box) return;
+  const cls = {
+    info: "bg-[#1e293b] border-sky-400/50 text-slate-100",
+    success: "bg-emerald-950/95 border-emerald-500/60 text-emerald-200",
+    warn: "bg-amber-950/95 border-amber-500/60 text-amber-200",
+    error: "bg-rose-950/95 border-rose-500/60 text-rose-200"
+  };
+  const el = document.createElement("div");
+  el.className = "px-4 py-2.5 rounded-2xl border text-xs font-bold shadow-xl pointer-events-auto " + (cls[type] || cls.info);
+  el.textContent = String(msg);
+  el.addEventListener("click", () => el.remove());
+  box.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 3200);
+}
+
+function askConfirm(title, body, okLabel, cb) {
+  document.getElementById("confirm-title").textContent = title;
+  document.getElementById("confirm-body").textContent = body;
+  document.getElementById("confirm-ok").textContent = okLabel || "Onayla";
+  confirmCb = cb;
+  openOverlay("confirm-modal");
+}
+
+function emergencyUnlock() {
+  if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
+  AudioEngine.stop();
+  closeAllOverlays();
+  document.querySelectorAll("button[disabled]").forEach(b => {
+    if (!b.dataset.lockDone) b.disabled = false;
+  });
+  saveState(); render();
+  showToast("Arayüz kilidi açıldı.", "success");
+}
+
+window.addEventListener("error", (ev) => {
+  saveState(false);
+  showBanner("Sorun yakalandı, verin korundu: " + (ev.message || "hata"), true);
+});
+window.addEventListener("unhandledrejection", () => {
+  saveState(false);
+  showBanner("Bir işlem tamamlanamadı, verin korundu.", true);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAllOverlays(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveState(false); });
+window.addEventListener("pagehide", () => saveState(false));
+
+// ============================================================
+// 3. 3-TIER AUDIO ENGINE (Web Speech -> Watchdog -> Karaoke)
+// ============================================================
+function regAudio(txt) {
+  const k = "au_" + (++audioSeq);
+  audioMap[k] = String(txt || "");
+  return k;
+}
+
+const AudioEngine = {
+  wd: null,
+  btn: null,
+  mode: "Henüz test edilmedi",
+  stop() {
+    if (this.wd) { clearTimeout(this.wd); this.wd = null; }
+    if (karaokeTimer) { clearInterval(karaokeTimer); karaokeTimer = null; }
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+    if (this.btn) { this.btn.classList.remove("audio-active"); this.btn = null; }
+    document.querySelectorAll(".audio-active").forEach(x => x.classList.remove("audio-active"));
+  },
+  speak(text, rateOv = null, btnEl = null, karaokeId = null) {
+    this.stop();
+    const rate = Math.max(0.65, Math.min(1.25, Number(rateOv != null ? rateOv : state.settings.audioSpeed || 0.85)));
+    if (btnEl) { this.btn = btnEl; btnEl.classList.add("audio-active"); }
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      this.karaoke(text, rate, karaokeId);
+      return;
+    }
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = rate;
+      try {
+        const vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const en = vs.find(v => /en[-_]US|en[-_]GB/i.test(v.lang));
+        if (en) u.voice = en;
+      } catch (e) {}
+      let started = false;
+      u.onstart = () => {
+        started = true;
+        this.mode = "Tier 1 — Tarayıcı Sesi (Aktif)";
+        if (this.wd) { clearTimeout(this.wd); this.wd = null; }
+      };
+      u.onend = () => {
+        if (this.wd) { clearTimeout(this.wd); this.wd = null; }
+        if (this.btn) { this.btn.classList.remove("audio-active"); this.btn = null; }
+      };
+      u.onerror = () => this.karaoke(text, rate, karaokeId);
+      this.wd = setTimeout(() => { if (!started) this.karaoke(text, rate, karaokeId); }, 1050);
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      this.karaoke(text, rate, karaokeId);
+    }
+  },
+  karaoke(text, rate, karaokeId) {
+    this.mode = "Ritmik Okuma (Karaoke Modu)";
+    if (this.btn) { this.btn.classList.remove("audio-active"); this.btn = null; }
+    const el = karaokeId ? document.getElementById(karaokeId) : null;
+    if (!el) {
+      showToast("Ritmik Okuma modu aktif (ses bu önizlemede kısıtlı).", "warn");
+      return;
+    }
+    el.classList.remove("transcript-blur");
+    const words = String(text || "").split(/\s+/).filter(Boolean);
+    let i = 0;
+    const step = Math.round(420 / rate);
+    const paint = () => {
+      el.innerHTML = words.map((w, idx) => idx === i ? `<span class="karaoke-hi">${esc(w)}</span>` : esc(w)).join(" ");
+    };
+    paint();
+    karaokeTimer = setInterval(() => {
+      i++;
+      if (i >= words.length) { clearInterval(karaokeTimer); karaokeTimer = null; el.textContent = text; return; }
+      paint();
+    }, step);
+  }
+};
+
+function aBtn(text, label = "Dinle", rate = "", kid = "") {
+  const aid = regAudio(text);
+  return `<button type="button" data-action="play-audio" data-aid="${aid}" ${rate ? `data-rate="${rate}"` : ""} ${kid ? `data-kid="${kid}"` : ""} class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-400/15 border border-sky-400/35 text-sky-300 text-[11px] font-bold shrink-0">▶ ${esc(label)}</button>`;
+}
+
+// ============================================================
+// 4. SMART LOCAL GRADER (Contractions + TR Folding + Levenshtein)
+// ============================================================
+const CONTRACTIONS = [
+  ["i'm", "i am"], ["you're", "you are"], ["he's", "he is"], ["she's", "she is"], ["it's", "it is"],
+  ["we're", "we are"], ["they're", "they are"], ["that's", "that is"], ["what's", "what is"],
+  ["don't", "do not"], ["doesn't", "does not"], ["didn't", "did not"], ["isn't", "is not"],
+  ["aren't", "are not"], ["wasn't", "was not"], ["weren't", "were not"], ["won't", "will not"],
+  ["can't", "cannot"], ["can not", "cannot"], ["i'll", "i will"], ["i've", "i have"], ["i'd", "i would"],
+  ["gonna", "going to"], ["wanna", "want to"], ["gotta", "have to"], ["dunno", "do not know"],
+  ["kinda", "kind of"], ["lemme", "let me"], ["gimme", "give me"],
+  ["im", "i am"], ["dont", "do not"], ["doesnt", "does not"], ["didnt", "did not"], ["cant", "cannot"]
+];
+
+function foldTr(s) {
+  return s.replace(/ı/g, "i").replace(/İ/g, "i").replace(/ş/g, "s").replace(/Ş/g, "s")
+    .replace(/ğ/g, "g").replace(/Ğ/g, "g").replace(/ü/g, "u").replace(/Ü/g, "u")
+    .replace(/ö/g, "o").replace(/Ö/g, "o").replace(/ç/g, "c").replace(/Ç/g, "c");
+}
+function norm(str, isTr = false) {
+  let s = String(str || "").toLowerCase().trim()
+    .replace(/[’‘´`]/g, "'").replace(/[.,!?;:"()\-]/g, " ").replace(/\s+/g, " ").trim();
+  if (isTr) return foldTr(s);
+  for (const [k, v] of CONTRACTIONS) s = s.replace(new RegExp("\\b" + k + "\\b", "g"), v);
+  return s.replace(/\s+/g, " ").trim();
+}
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j - 1], dp[i - 1][j], dp[i][j - 1]);
+  }
+  return dp[m][n];
+}
+function sim(a, b) { const mx = Math.max(a.length, b.length); return mx ? 1 - lev(a, b) / mx : 1; }
+
+function grade(q, raw) {
+  const isTr = q.dir === "en2tr";
+  const u = norm(raw, isTr);
+  const cands = [q.answer, ...(q.accepted || [])];
+  if (!u) return { status: "wrong", score: 0, text: "Boş bıraktın. Aklındakini yazmayı dene.", ideal: q.answer };
+  for (const c of cands) {
+    if (norm(c, isTr) === u) return { status: "correct", score: 1, text: "Tam isabet! Mantık ve sıra cuk oturdu.", ideal: q.answer };
+  }
+  let best = 0;
+  for (const c of cands) best = Math.max(best, sim(norm(c, isTr), u));
+  if (best >= 0.86) {
+    const pass = !!state.settings.typoTolerance;
+    return {
+      status: pass ? "typo" : "wrong",
+      score: pass ? 0.9 : 0,
+      text: pass ? `Anlam ve mantık doğru, ufak bir yazım farkı var: "${q.answer}"` : `Ufak yazım hatası var. Doğrusu: "${q.answer}"`,
+      ideal: q.answer
+    };
+  }
+  return { status: "wrong", score: 0, text: q.why || `Sıra veya kalıp kaçtı. Doğal hali: "${q.answer}"`, ideal: q.answer };
+}
+
+function scoreTr(userRaw, refTr) {
+  const uN = norm(userRaw, true), rN = norm(refTr, true);
+  if (!uN) return { pct: 0, matched: [], missed: [] };
+  const stop = new Set(["ve", "ile", "bir", "bu", "su", "o", "da", "de", "mi", "mu", "ama"]);
+  const rW = [...new Set(rN.split(/\s+/).filter(w => w.length >= 2 && !stop.has(w)))];
+  const uW = uN.split(/\s+/);
+  const matched = [], missed = [];
+  for (const rw of rW) {
+    const ok = uW.some(uw => uw === rw || (rw.length >= 4 && uw.length >= 4 && (uw.startsWith(rw.slice(0, 4)) || rw.startsWith(uw.slice(0, 4)))));
+    if (ok) matched.push(rw); else missed.push(rw);
+  }
+  const kw = rW.length ? matched.length / rW.length : sim(uN, rN);
+  return { pct: Math.min(100, Math.round((kw * 0.65 + sim(uN, rN) * 0.35) * 100)), matched, missed };
+}
+
+function addMistake(prompt, ideal, userAns, reason, source) {
+  const ex = state.mistakes.find(m => norm(m.prompt) === norm(prompt) && norm(m.ideal) === norm(ideal));
+  if (ex) { ex.userAns = userAns; ex.createdAt = Date.now(); return; }
+  state.mistakes.unshift({ id: "m_" + Date.now() + Math.random().toString(36).slice(2, 5), prompt, ideal, userAns, reason, source, createdAt: Date.now() });
+  if (state.mistakes.length > 80) state.mistakes.pop();
+}
+
+// ============================================================
+// 5. EMBEDDED DICTIONARY & ROOT FALLBACK (Zero "bulunamadı")
+// ============================================================
+const IRR = { went: "go", got: "get", saw: "see", made: "make", came: "come", took: "take", said: "say", gave: "give", had: "have", did: "do", left: "leave", knew: "know", felt: "feel", found: "find", told: "tell", thought: "think", met: "meet", paid: "pay", sent: "send", ran: "run", sat: "sit", lost: "lose", broke: "break", slept: "sleep", read: "read", heard: "hear", kept: "keep", spent: "spend", was: "be", were: "be", am: "be", is: "be", are: "be" };
+
+const DICT = {
+  i: ["Zamir", "ben", "Cümlede her zaman büyük yazılır.", ["I work here.", "Burada çalışıyorum."]],
+  you: ["Zamir", "sen / siz", "Tekil ve çoğulda aynıdır.", ["You got this.", "Halledersin."]],
+  we: ["Zamir", "biz", "Konuşan dahil çoğul.", ["We are late.", "Geç kaldık."]],
+  they: ["Zamir", "onlar", "Üçüncü şahıs çoğul.", ["They know him.", "Onu tanıyorlar."]],
+  he: ["Zamir", "o (erkek)", "Tekil erkek.", ["He is busy.", "O meşgul."]],
+  she: ["Zamir", "o (kadın)", "Tekil kadın.", ["She smiled.", "Gülümsedi."]],
+  it: ["Zamir", "o (nesne/durum)", "Hava, saat ve nesnelerde zorunludur.", ["It depends.", "Duruma bağlı."]],
+  me: ["Zamir", "beni / bana", "Fiilden veya edattan sonra gelir.", ["Call me later.", "Sonra ara."]],
+  my: ["İyelik", "benim", "İsmin önüne gelir.", ["My phone died.", "Telefonum kapandı."]],
+  your: ["İyelik", "senin / sizin", "İsmin önüne gelir.", ["Your turn.", "Senin sıran."]],
+  our: ["İyelik", "bizim", "Bize ait olanlarda.", ["Our team won.", "Ekibimiz kazandı."]],
+  be: ["Fiil", "olmak", "Durum cümlesi köprüsü (am/is/are/was/were).", ["Be calm.", "Sakin ol."]],
+  get: ["Fiil", "almak / varmak / anlamak / olmak", "İngilizcenin joker fiili.", ["I get it.", "Anladım."]],
+  make: ["Fiil", "yapmak / üretmek", "Ortaya yeni bir şey çıkınca.", ["Make coffee.", "Kahve yap."]],
+  do: ["Fiil", "yapmak (görev)", "Görev + soru/olumsuz yardımcısı.", ["Do your best.", "Elinden geleni yap."]],
+  have: ["Fiil", "sahip olmak / var", "have to = zorunda olmak.", ["I have time.", "Vaktim var."]],
+  go: ["Fiil", "gitmek", "Geçmiş hali went.", ["Let's go.", "Hadi gidelim."]],
+  come: ["Fiil", "gelmek", "Geçmiş hali came.", ["Come in.", "İçeri gel."]],
+  take: ["Fiil", "almak / sürmek", "Zaman ve ulaşım için de kullanılır.", ["Take your time.", "Acele etme."]],
+  give: ["Fiil", "vermek", "give up = pes etmek.", ["Give me a sec.", "Bir saniye ver."]],
+  want: ["Fiil", "istemek", "İstekte -ing almaz.", ["I want water.", "Su istiyorum."]],
+  need: ["Fiil", "lazım / ihtiyaç duymak", "need to = yapmam lazım.", ["I need rest.", "Dinlenmem lazım."]],
+  know: ["Fiil", "bilmek / tanımak", "k harfi okunmaz.", ["I don't know.", "Bilmiyorum."]],
+  think: ["Fiil", "düşünmek / sanmak", "Fikir bildirirken.", ["I think so.", "Bence de."]],
+  see: ["Fiil", "görmek / anlamak", "I see = anlıyorum.", ["See you soon.", "Yakında görüşürüz."]],
+  look: ["Fiil", "bakmak / görünmek", "look at = -e bakmak.", ["Look at this.", "Şuna bak."]],
+  try: ["Fiil", "denemek / çalışmak", "trying to = yapmaya çalışıyorum.", ["I'm trying.", "Çalışıyorum."]],
+  say: ["Fiil", "söylemek / demek", "Genel söz aktarırken.", ["What did you say?", "Ne dedin?"]],
+  tell: ["Fiil", "anlatmak / söylemek", "Kişi belirterek (tell me).", ["Tell me more.", "Daha fazla anlat."]],
+  leave: ["Fiil", "ayrılmak / bırakmak", "Geçmiş hali left.", ["I have to leave.", "Çıkmam lazım."]],
+  find: ["Fiil", "bulmak", "Geçmiş hali found.", ["I found it.", "Buldum."]],
+  work: ["Fiil/İsim", "çalışmak / işe yaramak", "That works = bana uyar.", ["That works for me.", "Bana uyar."]],
+  run: ["Fiil", "koşmak / geç kalmak", "running late = geç kalıyorum.", ["I'm running late.", "Geç kalıyorum."]],
+  check: ["Fiil", "kontrol etmek", "Günlük ve iş dilinde sık.", ["Lemme check.", "Bir bakayım."]],
+  call: ["Fiil", "aramak", "Telefonla aramak.", ["I'll call you.", "Seni ararım."]],
+  wait: ["Fiil", "beklemek", "wait for = birini beklemek.", ["Wait a minute.", "Bir dakika bekle."]],
+  ask: ["Fiil", "sormak / istemek", "Soru sormak için.", ["Just ask me.", "Sadece sor."]],
+  miss: ["Fiil", "kaçırmak / özlemek", "Otobüs veya kişi için.", ["I missed the bus.", "Otobüsü kaçırdım."]],
+  pay: ["Fiil", "ödemek", "Geçmiş hali paid.", ["I'll pay.", "Ben öderim."]],
+  send: ["Fiil", "göndermek", "Mesaj/dosya yollamak.", ["Send the link.", "Linki yolla."]],
+  feel: ["Fiil", "hissetmek", "Geçmiş hali felt.", ["I feel better.", "Daha iyi hissediyorum."]],
+  coffee: ["İsim", "kahve", "Kafe ve günlük sohbet.", ["Strong coffee.", "Sert kahve."]],
+  cafe: ["İsim", "kafe", "Oturulan kahve mekanı.", ["Quiet cafe.", "Sessiz kafe."]],
+  night: ["İsim", "gece", "at night = geceleyin.", ["Late at night.", "Gece geç saatte."]],
+  phone: ["İsim", "telefon", "Arama ve mesaj cihazı.", ["Lost my phone.", "Telefonumu kaybettim."]],
+  job: ["İsim", "iş / meslek", "Çalışma hayatı.", ["New job.", "Yeni iş."]],
+  city: ["İsim", "şehir", "Büyük yerleşim yeri.", ["Big city.", "Büyük şehir."]],
+  metro: ["İsim", "metro", "Şehir içi tren.", ["Wrong metro.", "Yanlış metro."]],
+  bag: ["İsim", "çanta", "El/sırt çantası.", ["My bag.", "Çantam."]],
+  taxi: ["İsim", "taksi", "Ulaşım aracı.", ["Call a taxi.", "Taksi çağır."]],
+  boss: ["İsim", "patron", "İş yerinde yönetici.", ["Talk to the boss.", "Patronla konuş."]],
+  deadline: ["İsim", "son teslim tarihi", "İş bitiş süresi.", ["Tight deadline.", "Sıkışık süre."]],
+  offer: ["İsim/Fiil", "teklif / teklif etmek", "İş veya fırsat teklifi.", ["Great offer.", "Harika teklif."]],
+  message: ["İsim", "mesaj", "Yazılı ileti.", ["Old message.", "Eski mesaj."]],
+  friend: ["İsim", "arkadaş", "Yakın kişi.", ["Old friend.", "Eski arkadaş."]],
+  late: ["Sıfat/Zarf", "geç", "be late = geç kalmak.", ["Sorry I'm late.", "Geç kaldım."]],
+  tired: ["Sıfat", "yorgun", "I'm tired = yorgunum.", ["So tired.", "Çok yorgunum."]],
+  ready: ["Sıfat", "hazır", "Are you ready?", ["Almost ready.", "Neredeyse hazır."]],
+  free: ["Sıfat", "müsait / bedava", "Kişide müsait demek.", ["Are you free?", "Müsait misin?"]],
+  wrong: ["Sıfat", "yanlış", "w harfi okunmaz.", ["Wrong train.", "Yanlış tren."]],
+  calm: ["Sıfat", "sakin", "l sesi hafiftir.", ["Stay calm.", "Sakin kal."]],
+  honest: ["Sıfat", "dürüst", "h harfi okunmaz.", ["Be honest.", "Dürüst ol."]],
+  actually: ["Zarf", "aslında", "Düzeltme yaparken.", ["Actually, yes.", "Aslında evet."]],
+  already: ["Zarf", "zaten / çoktan", "Beklenenden önce.", ["Already done.", "Çoktan bitti."]],
+  still: ["Zarf", "hâlâ", "Devam eden durum.", ["Still here.", "Hâlâ buradayım."]],
+  maybe: ["Zarf", "belki", "Olasılık bildirir.", ["Maybe tomorrow.", "Belki yarın."]],
+  really: ["Zarf", "gerçekten / çok", "Anlamı güçlendirir.", ["Really good.", "Çok iyi."]],
+  gonna: ["Sokak", "yapacağım", "going to'nun doğal hali.", ["I'm gonna go.", "Gideceğim."]],
+  wanna: ["Sokak", "istiyorum", "want to'nun doğal hali.", ["Wanna join?", "Katılmak ister misin?"]],
+  gotta: ["Sokak", "lazım / zorunda", "have to'nun hızlı hali.", ["Gotta run.", "Kaçmam lazım."]],
+  dunno: ["Sokak", "bilmiyorum", "don't know'un hızlı hali.", ["I dunno.", "Bilmiyorum."]],
+  lemme: ["Sokak", "bırak yapayım", "let me'nin hızlı hali.", ["Lemme see.", "Bir bakayım."]],
+  in: ["Edat", "içinde / -de", "Kutu içi: ay, yıl, şehir.", ["In Istanbul.", "İstanbul'da."]],
+  on: ["Edat", "üstünde / -de", "Gün ve yüzey: on Monday.", ["On my way.", "Yoldayım."]],
+  at: ["Edat", "-de (saat/nokta)", "İğne ucu: at 7, at work.", ["At the cafe.", "Kafede."]],
+  because: ["Bağlaç", "çünkü", "Sebep bağlar.", ["Because I'm busy.", "Çünkü meşgulüm."]],
+  so: ["Bağlaç", "bu yüzden / yani", "Sonuç bağlar.", ["So let's go.", "O yüzden gidelim."]],
+  but: ["Bağlaç", "ama / fakat", "Zıtlık bağlar.", ["Good, but hard.", "İyi ama zor."]],
+  if: ["Bağlaç", "eğer", "Şart bağlar.", ["If you can.", "Yapabilirsen."]],
+  when: ["Bağlaç", "-ince / ne zaman", "Zaman bağlar.", ["When you arrive.", "Varınca."]]
+};
+
+function cleanTok(w) { return String(w || "").toLowerCase().replace(/[’‘´`]/g, "'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/gi, ""); }
+
+function lookupWord(raw) {
+  const c = cleanTok(raw);
+  if (!c) return null;
+  const hit = (k) => DICT[k] ? { key: k, lemma: k, word: raw, pos: DICT[k][0], tr: DICT[k][1], usage: DICT[k][2], ex: DICT[k][3] ? [DICT[k][3]] : [] } : null;
+  if (hit(c)) return hit(c);
+  if (c.endsWith("'s") && hit(c.slice(0, -2))) return hit(c.slice(0, -2));
+  if (IRR[c] && hit(IRR[c])) return hit(IRR[c]);
+  const tries = [];
+  if (c.endsWith("ing") && c.length > 4) tries.push(c.slice(0, -3), c.slice(0, -3) + "e", c.slice(0, -4));
+  if (c.endsWith("ed") && c.length > 3) tries.push(c.slice(0, -2), c.slice(0, -1));
+  if (c.endsWith("es") && c.length > 3) tries.push(c.slice(0, -2));
+  if (c.endsWith("s") && c.length > 2) tries.push(c.slice(0, -1));
+  if (c.endsWith("ly") && c.length > 3) tries.push(c.slice(0, -2));
+  for (const t of tries) if (hit(t)) return hit(t);
+  // Graceful fallback (never says "bulunamadı")
+  return {
+    key: c, lemma: c, word: raw, pos: "Günlük Kelime",
+    tr: "Cümle bağlamında kullanılan doğal ifade",
+    usage: "Bu kelimeyi cümle içindeki anlamıyla okuyup Tekrar listene kaydederek pekiştirebilirsin.",
+    ex: []
+  };
+}
+
+function saveWordFromBook(info, bookTitle) {
+  if (!info || !info.key) return null;
+  const now = Date.now();
+  let item = state.savedWords.find(w => w.key === info.key);
+  if (item) {
+    item.lookupCount = (item.lookupCount || 1) + 1;
+    item.nextDue = Math.min(item.nextDue || now, now);
+  } else {
+    item = { key: info.key, word: info.word, lemma: info.lemma, pos: info.pos, tr: info.tr, usage: info.usage, ex: info.ex || [], lookupCount: 1, mastery: 0, box: 0, nextDue: now, bookTitle: bookTitle || "Kütüphane" };
+    state.savedWords.unshift(item);
+  }
+  saveState();
+  return item;
+}
+
+// ============================================================
+// 6. FULL DATA: 12 LESSONS, 6 BOOKS (18 CH), 10 LISTENING, 6 DIALOGUES, 52+ VAULT
+// ============================================================
+const LESSONS = [
+  { id: 1, title: "Cümle Sırası & Çekirdek Lego", goal: "[Kim] + [İş] + [Gerisi] altın sırasını oturt.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "İngilizce İşi Başa Alır", formula: ["[Kim]", "[İş]", "[Gerisi]"], text: "Türkçede eylem en sondadır ('Ben yarın kahve istiyorum'). İngilizce beklemez: önce kimi söyler, hemen arkasına işi koyar.", ex: [["I want coffee.", "Kahve istiyorum."], ["I know this place.", "Bu yeri biliyorum."]] },
+      { tag: "2 · Beyin Kısayolu", tip: "Kafandaki Türkçe cümleyi kur ve EN SONDAKİ kelimeyi 2. sıraya çek. İnan, cümlelerin %80'i böyle düzelir." },
+      { tag: "3 · Sokak Söyleyişi", ex: [["I wanna grab coffee.", "Kahve almak istiyorum. (want to → wanna)"], ["I got it.", "Anladım."]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "I coffee want.", right: "I want coffee.", why: "Türkçe sırayı kopyalama; fiili hemen kişiden sonra koy.", check: { q: "'Su istiyorum' hangisi?", opts: ["I water want", "I want water"], ok: 1 } }
+    ],
+    quiz: [
+      { type: "match", pairs: [{ id: "p0", en: "I want", tr: "İstiyorum" }, { id: "p1", en: "I need", tr: "Lazım" }, { id: "p2", en: "I know", tr: "Biliyorum" }, { id: "p3", en: "I have", tr: "Var" }] },
+      { type: "builder", prompt: "Şimdi kahve istiyorum.", answer: "I want coffee now", tokens: ["now", "coffee", "want", "I"] },
+      { type: "type", dir: "tr2en", prompt: "Vaktim var.", answer: "I have time", accepted: ["I got time"] },
+      { type: "type", dir: "en2tr", prompt: "I know this place.", answer: "Bu yeri biliyorum", accepted: ["Burayı biliyorum"] },
+      { type: "type", dir: "tr2en", prompt: "Suya ihtiyacım var.", answer: "I need water", accepted: ["I need some water"] },
+      { type: "type", dir: "tr2en", prompt: "Anladım.", answer: "I get it", accepted: ["Got it", "I understand"] },
+      { type: "type", dir: "tr2en", prompt: "Fikrini beğendim.", answer: "I like your idea", accepted: ["I love your idea"] },
+      { type: "type", dir: "en2tr", prompt: "I need your help.", answer: "Yardımına ihtiyacım var", accepted: ["Yardımın lazım"] }
+    ]
+  },
+  { id: 2, title: "Durum mu, İş mi?", goal: "am/is/are ile do/does farkını sıfır terimle çöz.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "Ortada Hareket Yoksa Köprü Kur", formula: ["I + am", "You/We/They + are", "He/She/It + is"], text: "'Ben yorgunum' derken hareket yoktur. İngilizce araya am/is/are köprüsü koyar. Ama 'çalışırım' gibi iş varsa bu köprü GİRMEZ.", ex: [["I'm tired.", "Yorgunum."], ["I work here.", "Burada çalışıyorum."]] },
+      { tag: "2 · Beyin Kısayolu", tip: "HAREKET YOK (sıfat/yer) → am/is/are. HAREKET VAR (fiil) → sade fiil!" },
+      { tag: "3 · Sokak Söyleyişi", ex: [["I'm ready.", "Hazırım. (I am → I'm)"], ["We're late.", "Geç kaldık. (We are → We're)"]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "I am work every day.", right: "I work every day.", why: "'work' zaten bir iş; önüne am koyma.", check: { q: "'Ben hazırım' hangisi?", opts: ["I ready", "I'm ready"], ok: 1 } }
+    ],
+    quiz: [
+      { type: "type", dir: "tr2en", prompt: "Hazırım.", answer: "I am ready", accepted: ["I'm ready"] },
+      { type: "type", dir: "tr2en", prompt: "Düzelt: I am go to work.", answer: "I go to work", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Bugün meşgulüm.", answer: "I am busy today", accepted: ["I'm busy today"] },
+      { type: "type", dir: "en2tr", prompt: "We are at work.", answer: "İşteyiz", accepted: ["Biz işteyiz"] },
+      { type: "type", dir: "tr2en", prompt: "Evdeyim.", answer: "I am at home", accepted: ["I'm home", "I'm at home"] },
+      { type: "type", dir: "tr2en", prompt: "Her gün çalışırım.", answer: "I work every day", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Geç kaldım.", answer: "I am late", accepted: ["I'm late"] },
+      { type: "type", dir: "en2tr", prompt: "It's cold today.", answer: "Bugün hava soğuk", accepted: ["Bugün soğuk"] }
+    ]
+  },
+  { id: 3, title: "Olumsuz ve Soru Kolu", goal: "don't / doesn't / didn't ve soru ters çevirmeyi kap.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "İş Cümlesinde 'do' Yardıma Koşar", formula: ["HAYIR: don't / doesn't", "SORU: Do/Does + Kim + İş?"], text: "Olumsuz ve soru kurarken iş cümleleri DO çağırır. He/she/it gelince DOES olur ve fiildeki -s düşer.", ex: [["I don't know.", "Bilmiyorum."], ["Do you have time?", "Vaktin var mı?"]] },
+      { tag: "2 · Beyin Kısayolu", tip: "DOES veya DID odaya girdi mi, fiil çıplak kalır! İkinci kez ek almaz." },
+      { tag: "3 · Sokak Söyleyişi", ex: [["Dunno.", "Bilmiyorum. (don't know)"], ["You free?", "Müsait misin?"]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "He don't like coffee.", right: "He doesn't like coffee.", why: "he/she/it her zaman doesn't alır.", check: { q: "'Müsait misin?' hangisi?", opts: ["Do you free?", "Are you free?"], ok: 1 } }
+    ],
+    quiz: [
+      { type: "type", dir: "tr2en", prompt: "Bilmiyorum.", answer: "I don't know", accepted: ["Dunno", "No idea"] },
+      { type: "type", dir: "tr2en", prompt: "Müsait misin?", answer: "Are you free", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Düzelt: He don't like coffee.", answer: "He doesn't like coffee", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "Do you have time?", answer: "Vaktin var mı", accepted: ["Zamanın var mı"] },
+      { type: "type", dir: "tr2en", prompt: "Vaktim yok.", answer: "I don't have time", accepted: [] },
+      { type: "builder", prompt: "Nerede yaşıyorsun?", answer: "Where do you live", tokens: ["live", "you", "do", "Where"] },
+      { type: "type", dir: "tr2en", prompt: "Burada çalışmıyor.", answer: "He doesn't work here", accepted: ["She doesn't work here"] },
+      { type: "type", dir: "en2tr", prompt: "Doesn't matter.", answer: "Önemli değil", accepted: ["Fark etmez"] }
+    ]
+  },
+  { id: 4, title: "En Sık 20 Fiil ve Kalıplar", goal: "get, make, take, go, give, look jokerlerini öğren.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "Az Fiil, Çok İş", formula: ["get + yer = varmak", "get + sıfat = olmak"], text: "Günlük İngilizcenin yarısını sadece 20 fiil taşır. Özellikle GET neredeyse her yerde jokerdir.", ex: [["I got home.", "Eve vardım."], ["Make a decision.", "Karar ver."]] },
+      { tag: "2 · Beyin Kısayolu", tip: "MAKE = ortaya yeni bir şey çıkar (coffee, plan). DO = görev/rutin yap (work, nothing)." },
+      { tag: "3 · Sokak Söyleyişi", ex: [["I'm getting tired.", "Yoruluyorum."], ["Take it easy.", "Sakin ol / rahat ol."]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "I made my homework.", right: "I did my homework.", why: "Ödev görevdir; do kullanılır.", check: { q: "'Kahve yapmak' hangisi?", opts: ["make coffee", "do coffee"], ok: 0 } }
+    ],
+    quiz: [
+      { type: "match", pairs: [{ id: "p0", en: "get home", tr: "eve varmak" }, { id: "p1", en: "make coffee", tr: "kahve yapmak" }, { id: "p2", en: "take time", tr: "zaman almak" }, { id: "p3", en: "give up", tr: "pes etmek" }] },
+      { type: "type", dir: "tr2en", prompt: "Biraz kahve alacağım.", answer: "I will get some coffee", accepted: ["I'm gonna get coffee", "I'll get coffee"] },
+      { type: "type", dir: "en2tr", prompt: "Take your time.", answer: "Acele etme", accepted: ["Vaktini al"] },
+      { type: "type", dir: "tr2en", prompt: "Hata yaptım.", answer: "I made a mistake", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "I don't get it.", answer: "Anlamıyorum", accepted: ["Anlamadım"] },
+      { type: "type", dir: "tr2en", prompt: "Şuna bak.", answer: "Look at this", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Bana bir dakika ver.", answer: "Give me a minute", accepted: ["Gimme a minute"] },
+      { type: "type", dir: "en2tr", prompt: "Make sense.", answer: "Mantıklı", accepted: [] }
+    ]
+  },
+  { id: 5, title: "Şu An vs Genel (doing vs do)", goal: "O an yapılan işle alışkanlığı ayır.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "İki Farklı 'Şimdiki Zaman'", formula: ["HEP: I work", "TAM ŞU AN: I'm working"], text: "Türkçede ikisine de 'çalışıyorum' deriz. Tam şu an elin işin üstündeyse am/is/are + -ing birlikte gelir.", ex: [["I'm working now.", "Şu an çalışıyorum."], ["I work on Mondays.", "Pazartesileri çalışırım."]] },
+      { tag: "2 · Beyin Kısayolu", tip: "Kafada olan fiiller (know, want, need, like) -ing SEVMEZ!" },
+      { tag: "3 · Sokak Söyleyişi", ex: [["I'm coming!", "Geliyorum!"], ["I'm heading out.", "Çıkıyorum."]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "I am knowing him.", right: "I know him.", why: "Bilmek durumdur, -ing almaz.", check: { q: "'Şu an yemek yiyorum' hangisi?", opts: ["I'm eating right now", "I eat right now"], ok: 0 } }
+    ],
+    quiz: [
+      { type: "type", dir: "tr2en", prompt: "Şu an çalışıyorum.", answer: "I'm working right now", accepted: ["I'm working"] },
+      { type: "type", dir: "tr2en", prompt: "Düzelt: I am knowing him.", answer: "I know him", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Geliyorum.", answer: "I'm coming", accepted: ["I am coming"] },
+      { type: "type", dir: "en2tr", prompt: "She is waiting for us.", answer: "Bizi bekliyor", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Şu an yemek yiyorum.", answer: "I'm eating right now", accepted: ["I'm eating"] },
+      { type: "type", dir: "en2tr", prompt: "I'm running late.", answer: "Geç kalıyorum", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Seni bekliyorum.", answer: "I'm waiting for you", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "It's raining.", answer: "Yağmur yağıyor", accepted: [] }
+    ]
+  },
+  { id: 6, title: "Geçmiş Zaman Kolu", goal: "did / -ed ve en sık düzensiz fiiller.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "Dünün Tek Anahtarı: DID", formula: ["OLUMLU: went / saw / got", "HAYIR: didn't + yalın fiil"], text: "Olumluda 2. hal kullanılır. Ama soru veya olumsuzda 'did' bütün geçmişi üstlenir, fiil sıfırlanır.", ex: [["I went home.", "Eve gittim."], ["I didn't see him.", "Onu görmedim."]] },
+      { tag: "2 · Beyin Kısayolu", tip: "DID odaya girdi mi, -ed ve 2. hal kapı dışarı! Asla 'didn't went' deme." },
+      { tag: "3 · Sokak Söyleyişi", ex: [["Did you get it?", "Aldın mı / Anladın mı?"], ["My bad, I forgot.", "Pardon, unuttum."]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "I didn't went.", right: "I didn't go.", why: "Zaten didn't geçmişi söyledi.", check: { q: "'Dün görmedim' hangisi?", opts: ["I didn't saw", "I didn't see"], ok: 1 } }
+    ],
+    quiz: [
+      { type: "type", dir: "tr2en", prompt: "Düzelt: I didn't went.", answer: "I didn't go", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Dün geç kaldım.", answer: "I was late yesterday", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Onu görmedim.", answer: "I didn't see him", accepted: ["I didn't see her"] },
+      { type: "type", dir: "en2tr", prompt: "We met yesterday.", answer: "Dün buluştuk", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Erken çıktım.", answer: "I left early", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "Did you sleep well?", answer: "İyi uyudun mu", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "İşe gittim.", answer: "I went to work", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "He told me everything.", answer: "Bana her şeyi anlattı", accepted: [] }
+    ]
+  },
+  { id: 7, title: "Gelecek ve Niyet (gonna / will)", goal: "Plan ve anlık karar ayrımını anla.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "İki Farklı Gelecek", formula: ["PLAN: I'm gonna...", "ANLIK: I'll..."], text: "Önceden planladıysan 'going to / gonna'. Tam konuşurken karar veriyorsan 'will / 'll'.", ex: [["I'm gonna sleep early.", "Erken uyuyacağım."], ["I'll call you.", "Seni ararım."]] },
+      { tag: "2 · Beyin Kısayolu", tip: "Kafanda vardı → GONNA. Telefon çaldı 'ben bakarım' dedin → I'LL!" },
+      { tag: "3 · Sokak Söyleyişi", ex: [["I'm gonna grab food.", "Yemek alacağım."], ["I'll be right back.", "Hemen dönerim."]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "I'm gonna to sleep.", right: "I'm gonna sleep.", why: "gonna içinde zaten 'to' vardır.", check: { q: "'Şimdi bakarım' (anlık):", opts: ["I'll check now", "I check now"], ok: 0 } }
+    ],
+    quiz: [
+      { type: "type", dir: "tr2en", prompt: "Seni sonra ararım.", answer: "I'll call you later", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Düzelt: I'm gonna to sleep.", answer: "I'm gonna sleep", accepted: ["I'm going to sleep"] },
+      { type: "type", dir: "tr2en", prompt: "Yarın çalışacağım.", answer: "I'm gonna work tomorrow", accepted: ["I'll work tomorrow"] },
+      { type: "type", dir: "en2tr", prompt: "It's going to rain.", answer: "Yağmur yağacak", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Şimdi kontrol ederim.", answer: "I'll check now", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "I'll be there.", answer: "Orada olurum", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Kahve alacağım.", answer: "I'm gonna get coffee", accepted: ["I'm gonna grab coffee"] },
+      { type: "type", dir: "en2tr", prompt: "Everything will be fine.", answer: "Her şey iyi olacak", accepted: ["Her şey yoluna girecek"] }
+    ]
+  },
+  { id: 8, title: "Zorunluluk, İstek, Yetenek", goal: "gotta, wanna, can, should kalıplarını refleks yap.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "Yardımcı Fiil + Yalın Fiil", formula: ["gotta = zorunda", "wanna = istiyor", "should = iyi olur"], text: "Bu dörtlü günlük hayatın motorudur. Arkalarına fiili hiç ek almadan direkt yapıştır.", ex: [["I gotta go.", "Gitmem lazım."], ["You should rest.", "Dinlensen iyi olur."]] },
+      { tag: "2 · Beyin Kısayolu", tip: "Zorunda = HAVE TO (gotta). Tavsiye = SHOULD. Yapabilir = CAN." },
+      { tag: "3 · Sokak Söyleyişi", ex: [["I gotta run.", "Kaçmam lazım."], ["Can I ask something?", "Bir şey sorabilir miyim?"]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "I want go home.", right: "I want to go home.", why: "İki fiil arasına 'to' gelir (veya wanna).", check: { q: "'Gitmem lazım':", opts: ["I gotta go", "I go have to"], ok: 0 } }
+    ],
+    quiz: [
+      { type: "type", dir: "tr2en", prompt: "Gitmem lazım.", answer: "I have to go", accepted: ["I gotta go", "Gotta go"] },
+      { type: "type", dir: "tr2en", prompt: "Erken kalkmam lazım.", answer: "I have to wake up early", accepted: ["I gotta wake up early"] },
+      { type: "type", dir: "en2tr", prompt: "I wanna go home.", answer: "Eve gitmek istiyorum", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Dinlenmelisin.", answer: "You should rest", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Sana yardım edebilirim.", answer: "I can help you", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "Can you hear me?", answer: "Beni duyabiliyor musun", accepted: ["Beni duyuyor musun"] },
+      { type: "type", dir: "tr2en", prompt: "Uyumak istiyorum.", answer: "I want to sleep", accepted: ["I wanna sleep"] },
+      { type: "type", dir: "en2tr", prompt: "You don't have to worry.", answer: "Endişelenmene gerek yok", accepted: ["Merak etme"] }
+    ]
+  },
+  { id: 9, title: "Zaman ve Yer (in / on / at)", goal: "Kutu, yüzey ve nokta piramidini oturt.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "Büyükten Küçüğe 3 Kat", formula: ["IN: geniş/kutu", "ON: gün/yüzey", "AT: saat/nokta"], text: "Türkçede hepsine '-de/-da' deriz. İngilizce boyuta göre ayırır: in May, on Monday, at 7.", ex: [["See you at 7.", "7'de görüşürüz."], ["I'm on the bus.", "Otobüsteyim."]] },
+      { tag: "2 · Beyin Kısayolu", tip: "IN = kutu (ay/yıl/şehir). ON = yüzey (gün/masa/otobüs). AT = iğne ucu (saat/kapı/iş)!" },
+      { tag: "3 · Sokak Söyleyişi", ex: [["On my way.", "Yoldayım."], ["At the gym.", "Spor salonundayım."]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "See you in 7.", right: "See you at 7.", why: "Saatler her zaman 'at' alır.", check: { q: "'Otobüsteyim':", opts: ["I'm on the bus", "I'm at the bus"], ok: 0 } }
+    ],
+    quiz: [
+      { type: "type", dir: "tr2en", prompt: "Saat 7'de görüşürüz.", answer: "See you at 7", accepted: ["See you at seven"] },
+      { type: "type", dir: "en2tr", prompt: "I'm on the bus.", answer: "Otobüsteyim", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Pazartesi günü.", answer: "On Monday", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "İşteyim.", answer: "I'm at work", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "In ten minutes.", answer: "On dakika içinde", accepted: ["10 dakika içinde"] },
+      { type: "type", dir: "tr2en", prompt: "İstanbul'da yaşıyorum.", answer: "I live in Istanbul", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "At night.", answer: "Gece", accepted: ["Geceleyin"] },
+      { type: "type", dir: "tr2en", prompt: "Yoldayım.", answer: "I'm on my way", accepted: ["On my way"] }
+    ]
+  },
+  { id: 10, title: "Günlük Bağlaçlar", goal: "because, so, but, when, if, while ile akış kur.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "İki Kısa Cümleyi Yapıştır", formula: ["because = çünkü", "so = bu yüzden", "when = -ince", "if = eğer"], text: "Uzun akademik cümle kurma; iki kısa cümlenin arasına bu bağlaçlardan birini koy.", ex: [["It was late, so I left.", "Geçti, bu yüzden çıktım."], ["Text me when you get home.", "Eve varınca yaz."]] },
+      { tag: "2 · Beyin Kısayolu", tip: "SEBEP → because. SONUÇ → so. ZITLIK → but. ŞART → if. ZAMAN → when." },
+      { tag: "3 · Sokak Söyleyişi", ex: [["So, what's the plan?", "Eee, plan ne?"], ["Call me if needed.", "Lazımsa ara."]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "Because I'm busy, so I can't.", right: "I'm busy, so I can't.", why: "İkisini aynı cümlede kullanma.", check: { q: "'İyi ama pahalı':", opts: ["Good but expensive", "Good so expensive"], ok: 0 } }
+    ],
+    quiz: [
+      { type: "type", dir: "tr2en", prompt: "Eve varınca bana yaz.", answer: "Text me when you get home", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Yorgunum çünkü çalıştım.", answer: "I'm tired because I worked", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "It was late, so I left.", answer: "Geçti bu yüzden çıktım", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Müsait olursam gelirim.", answer: "If I'm free I'll come", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "Good but expensive.", answer: "İyi ama pahalı", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Yardım lazımsa ara.", answer: "Call me if you need help", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "While I wait.", answer: "Beklerken", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "İyiyim ama yorgunum.", answer: "I'm fine but tired", accepted: ["I'm good but tired"] }
+    ]
+  },
+  { id: 11, title: "Tecrübe ve Bağlantı (have done)", goal: "Etkisi hâlâ süren olayları tek cümleyle anlat.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "Geçmiş + Bugün Köprüsü", formula: ["already = çoktan", "yet = henüz", "never = hiç"], text: "Bir şeyin 'ne zaman' olduğundan çok 'olup olmadığı ve şu anı etkilemesi' önemliyse have + 3. hal kullanılır.", ex: [["I've already eaten.", "Çoktan yedim."], ["Have you seen it?", "Gördün mü?"]] },
+      { tag: "2 · Beyin Kısayolu", tip: "ZAMAN VARSA (dün, 2 saat önce) → DID. ZAMAN YOKSA (hiç, çoktan, henüz) → HAVE!" },
+      { tag: "3 · Sokak Söyleyişi", ex: [["Already done.", "Çoktan bitti."], ["Not yet.", "Henüz değil."]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "I have seen him yesterday.", right: "I saw him yesterday.", why: "yesterday varsa 'have' değil 2. hal kullanılır.", check: { q: "'Henüz bitirmedim':", opts: ["I didn't finish yet", "I haven't finished yet"], ok: 1 } }
+    ],
+    quiz: [
+      { type: "type", dir: "tr2en", prompt: "Düzelt: I have seen him yesterday.", answer: "I saw him yesterday", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Çoktan yedim.", answer: "I have already eaten", accepted: ["I've already eaten"] },
+      { type: "type", dir: "en2tr", prompt: "Not yet.", answer: "Henüz değil", accepted: ["Daha değil"] },
+      { type: "type", dir: "tr2en", prompt: "Bunu hiç denemedim.", answer: "I have never tried this", accepted: ["I've never tried this"] },
+      { type: "type", dir: "en2tr", prompt: "Have you ever been here?", answer: "Buraya hiç geldin mi", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Henüz bitirmedim.", answer: "I haven't finished yet", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "I've been busy.", answer: "Meşguldüm", accepted: ["Yoğundum"] },
+      { type: "type", dir: "tr2en", prompt: "Telefonumu kaybettim.", answer: "I've lost my phone", accepted: ["I lost my phone"] }
+    ]
+  },
+  { id: 12, title: "Sokak Dili ve Doğal Tepkiler", goal: "figure out, hang out, show up, run out of.",
+    cards: [
+      { tag: "1 · Lego Mantığı", title: "Kelime Değil, Hazır Blok", formula: ["figure out = çözmek", "hang out = takılmak", "show up = gelmek"], text: "Gerçek konuşmada tek kelimelik akademik fiiller yerine ikili bloklar kullanılır.", ex: [["We'll figure it out.", "Çözeriz."], ["Let's hang out.", "Takılalım."]] },
+      { tag: "2 · Beyin Kısayolu", tip: "Kendi hatansa 'My bad'. Özür gelirse 'No worries'. Katılıyorsan 'I'm down!'" },
+      { tag: "3 · Sokak Söyleyişi", ex: [["We ran out of coffee.", "Kahvemiz bitti."], ["He didn't show up.", "Gelmedi."]] },
+      { tag: "4 · Türk Beyni Tuzağı", wrong: "It's my bad mistake.", right: "My bad.", why: "'My bad' tek başına yeterlidir.", check: { q: "'Ben varım!' hangisi?", opts: ["I'm down", "I'm up"], ok: 0 } }
+    ],
+    quiz: [
+      { type: "match", pairs: [{ id: "p0", en: "figure out", tr: "çözmek" }, { id: "p1", en: "hang out", tr: "takılmak" }, { id: "p2", en: "show up", tr: "gelmek / görünmek" }, { id: "p3", en: "run out of", tr: "tükenmek / bitmek" }] },
+      { type: "type", dir: "en2tr", prompt: "My bad.", answer: "Benim hatam", accepted: ["Kusura bakma"] },
+      { type: "type", dir: "tr2en", prompt: "Sorun değil.", answer: "No worries", accepted: ["No problem"] },
+      { type: "type", dir: "en2tr", prompt: "We'll figure it out.", answer: "Çözeriz", accepted: ["Bir yolunu buluruz"] },
+      { type: "type", dir: "tr2en", prompt: "Ben varım.", answer: "I'm down", accepted: [] },
+      { type: "type", dir: "en2tr", prompt: "Lemme check.", answer: "Bir bakayım", accepted: [] },
+      { type: "type", dir: "tr2en", prompt: "Bana bir saniye ver.", answer: "Gimme a second", accepted: ["Give me a second"] },
+      { type: "type", dir: "en2tr", prompt: "I kinda like it.", answer: "Biraz sevdim", accepted: [] }
+    ]
+  }
+];
+
+const PLACEMENT_QS = [
+  { id: "p1", type: "match", pairs: [{ id: "a", en: "I want", tr: "İstiyorum" }, { id: "b", en: "I need", tr: "Lazım" }, { id: "c", en: "I know", tr: "Biliyorum" }, { id: "d", en: "I have", tr: "Var" }] },
+  { id: "p2", type: "match", pairs: [{ id: "a", en: "Gotta", tr: "Lazım / Zorunda" }, { id: "b", en: "Dunno", tr: "Bilmiyorum" }, { id: "c", en: "My bad", tr: "Benim hatam" }, { id: "d", en: "I'm down", tr: "Ben varım" }] },
+  { id: "p3", type: "builder", prompt: "Şimdi kahve istiyorum", answer: "I want coffee now", tokens: ["now", "coffee", "want", "I"] },
+  { id: "p4", type: "builder", prompt: "Nerede yaşıyorsun?", answer: "Where do you live", tokens: ["live", "you", "do", "Where"] },
+  { id: "p5", type: "type", dir: "tr2en", prompt: "Şu an müsait değilim.", answer: "I'm not free right now", accepted: ["I am not free right now", "I'm busy now"] },
+  { id: "p6", type: "type", dir: "tr2en", prompt: "Dün işe geç kaldım.", answer: "I was late for work yesterday", accepted: ["I was late to work yesterday"] },
+  { id: "p7", type: "type", dir: "tr2en", prompt: "Yarın erken kalkmam lazım.", answer: "I have to wake up early tomorrow", accepted: ["I gotta wake up early tomorrow"] },
+  { id: "p8", type: "type", dir: "en2tr", prompt: "I'm gonna grab some coffee.", answer: "Biraz kahve alacağım", accepted: ["Kahve alacağım"] },
+  { id: "p9", type: "type", dir: "tr2en", prompt: "Bana bir saniye ver.", answer: "Give me a second", accepted: ["Gimme a second"] },
+  { id: "p10", type: "type", dir: "en2tr", prompt: "It depends on the weather.", answer: "Havaya bağlı", accepted: [] },
+  { id: "p11", type: "type", dir: "en2tr", prompt: "I've already eaten.", answer: "Çoktan yedim", accepted: ["Zaten yedim"] },
+  { id: "p12", type: "type", dir: "en2tr", prompt: "We'll figure it out.", answer: "Bir yolunu buluruz", accepted: ["Çözeriz"] }
+];
+
+const BOOKS = [
+  { id: "b1", level: 1, title: "Gece Vardiyasında Kahve", sub: "Kafe, kayıp telefon ve yeni iş sohbeti", chapters: [
+    { title: "Bölüm 1: Sessiz Köşe", sents: [
+      { en: "It is late at night and the cafe is quiet.", tr: "Gece geç saat ve kafe sessiz." },
+      { en: "I need a strong coffee because today was really hard.", tr: "Sert bir kahveye ihtiyacım var çünkü bugün gerçekten zordu." },
+      { en: "I look for my phone and check my bag.", tr: "Telefonumu arayıp çantamı kontrol ediyorum." },
+      { en: "A guy at the next table smiles and says, long day?", tr: "Yan masadaki adam gülümseyip uzun bir gün müydü diyor." }
+    ]},
+    { title: "Bölüm 2: Kayıp Telefon", sents: [
+      { en: "I tell him I lost my phone near the metro.", tr: "Ona telefonumu metro yakınında kaybettiğimi söylüyorum." },
+      { en: "He says, no worries, you can call it from mine.", tr: "Sorun değil, benimkinden arayabilirsin diyor." },
+      { en: "We hear a ring right under the chair.", tr: "Hemen sandalyenin altında bir zil sesi duyuyoruz." },
+      { en: "I laugh and say, my bad, I really need sleep.", tr: "Gülüp benim hatam, gerçekten uykuya ihtiyacım var diyorum." }
+    ]},
+    { title: "Bölüm 3: Yeni İş Sohbeti", sents: [
+      { en: "He asks if I work around here.", tr: "Buralarda mı çalıştığımı soruyor." },
+      { en: "Actually, I just started a new job this week.", tr: "Aslında bu hafta yeni bir işe başladım." },
+      { en: "He gives me his card and says, call me if you need help.", tr: "Kartını verip yardım lazımsa ara diyor." },
+      { en: "Maybe this late night coffee was a good idea.", tr: "Belki de bu gece kahvesi iyi bir fikirdi." }
+    ]}
+  ]},
+  { id: "b2", level: 1, title: "Yeni Şehirde İlk Hafta", sub: "Ev arama, yanlış metro ve komşu", chapters: [
+    { title: "Bölüm 1: Yeni Daire", sents: [
+      { en: "This is my first week in a big city.", tr: "Büyük bir şehirdeki ilk haftam." },
+      { en: "I want a small place close to the metro.", tr: "Metroya yakın küçük bir yer istiyorum." },
+      { en: "I visit three rooms and feel really tired.", tr: "Üç odaya bakıp gerçekten yorgun hissediyorum." },
+      { en: "Finally, I find a sunny room with a quiet street.", tr: "Sonunda sessiz sokaklı güneşli bir oda buluyorum." }
+    ]},
+    { title: "Bölüm 2: Yanlış Metro", sents: [
+      { en: "On Monday morning, I take the wrong metro.", tr: "Pazartesi sabahı yanlış metroya biniyorum." },
+      { en: "I'm running late and my phone is dead.", tr: "Geç kalıyorum ve telefonum kapalı." },
+      { en: "I ask a friend for the right direction.", tr: "Bir arkadaşıma doğru yönü soruyorum." },
+      { en: "Ten minutes later, I get to the right station.", tr: "On dakika sonra doğru durağa varıyorum." }
+    ]},
+    { title: "Bölüm 3: Yeni Komşu", sents: [
+      { en: "In the evening, I meet my neighbor at the door.", tr: "Akşam kapıda komşumla tanışıyorum." },
+      { en: "She asks, wanna grab coffee sometime?", tr: "Bir ara kahve içelim mi diye soruyor." },
+      { en: "I smile and say, sure, I'm down.", tr: "Gülümseyip tabii, ben varım diyorum." },
+      { en: "The city doesn't feel so big anymore.", tr: "Şehir artık o kadar da büyük hissettirmiyor." }
+    ]}
+  ]},
+  { id: "b3", level: 2, title: "Patronla 10 Dakika", sub: "Kaçan süre, dürüst sunum ve sürpriz", chapters: [
+    { title: "Bölüm 1: Kaçan Süre", sents: [
+      { en: "We missed the deadline because of a sudden change.", tr: "Ani bir değişiklik yüzünden son teslim tarihini kaçırdık." },
+      { en: "My boss says, can we talk for ten minutes?", tr: "Patronum on dakika konuşabilir miyiz diyor." },
+      { en: "I feel nervous, so I try to stay calm.", tr: "Gergin hissediyorum, bu yüzden sakin kalmaya çalışıyorum." },
+      { en: "I decide to be honest instead of making excuses.", tr: "Bahane üretmek yerine dürüst olmaya karar veriyorum." }
+    ]},
+    { title: "Bölüm 2: Dürüst Sunum", sents: [
+      { en: "I tell him clearly what went wrong.", tr: "Ona neyin yanlış gittiğini net şekilde söylüyorum." },
+      { en: "Then I show a simple plan to fix it by tomorrow.", tr: "Sonra yarına kadar düzeltmek için sade bir plan gösteriyorum." },
+      { en: "He listens quietly and says, that makes sense.", tr: "Sessizce dinleyip bu mantıklı diyor." },
+      { en: "You handled this better than I expected.", tr: "Bunu beklediğimden daha iyi yönettin." }
+    ]},
+    { title: "Bölüm 3: Sürpriz Teklif", sents: [
+      { en: "A week later, he calls me back to his room.", tr: "Bir hafta sonra beni odasına geri çağırıyor." },
+      { en: "We need someone who stays calm under pressure.", tr: "Baskı altında sakin kalan birine ihtiyacımız var." },
+      { en: "He offers me a bigger role on the team.", tr: "Bana ekipte daha büyük bir rol teklif ediyor." },
+      { en: "I'm glad I told the truth from the start.", tr: "Baştan doğruyu söylediğim için mutluyum." }
+    ]}
+  ]},
+  { id: "b4", level: 2, title: "Kayıp Çantanın İzi", sub: "Taksi karışıklığı, ipucu ve dönüş", chapters: [
+    { title: "Bölüm 1: Taksi Karışıklığı", sents: [
+      { en: "When I get home, I realize I took the wrong bag.", tr: "Eve varınca yanlış çantayı aldığımı fark ediyorum." },
+      { en: "It looks just like mine, but heavier.", tr: "Tıpkı benimkine benziyor ama daha ağır." },
+      { en: "I check the taxi receipt and try to call the driver.", tr: "Taksi fişine bakıp şoförü aramaya çalışıyorum." },
+      { en: "He doesn't pick up right away.", tr: "Hemen açmıyor." }
+    ]},
+    { title: "Bölüm 2: İpucu", sents: [
+      { en: "Inside the bag, there is a small notebook.", tr: "Çantanın içinde küçük bir defter var." },
+      { en: "On the first page, I see a coffee shop name and a phone number.", tr: "İlk sayfada bir kafe adı ve telefon numarası görüyorum." },
+      { en: "I send a quick message and explain the mix-up.", tr: "Hızlı bir mesaj atıp karışıklığı anlatıyorum." },
+      { en: "Two minutes later, the owner calls me back laughing.", tr: "İki dakika sonra sahibi gülerek geri arıyor." }
+    ]},
+    { title: "Bölüm 3: Değişim", sents: [
+      { en: "We meet at the cafe right in front of the station.", tr: "Tam istasyonun önündeki kafede buluşuyoruz." },
+      { en: "We swap bags and laugh about our crazy evening.", tr: "Çantaları değiştirip çılgın akşamımıza gülüyoruz." },
+      { en: "He insists on paying for both coffees.", tr: "İki kahveyi de ödemekte ısrar ediyor." },
+      { en: "Now I always double check my bag before leaving.", tr: "Artık inmeden önce çantamı hep iki kez kontrol ediyorum." }
+    ]}
+  ]},
+  { id: "b5", level: 3, title: "Karar Gecesi", sub: "Startup teklifi vs düzenli iş", chapters: [
+    { title: "Bölüm 1: Zor Seçim", sents: [
+      { en: "I just got a startup offer with huge upside.", tr: "Az önce büyük potansiyelli bir startup teklifi aldım." },
+      { en: "My current job is safe, but I've stopped learning.", tr: "Şu anki işim güvenli ama öğrenmeyi bıraktım." },
+      { en: "I walk along the water and think about what I really want.", tr: "Sahil boyunca yürüyüp gerçekten ne istediğimi düşünüyorum." },
+      { en: "Staying safe feels easy, but risky moves build real growth.", tr: "Güvende kalmak kolay geliyor ama risk gerçek gelişim getiriyor." }
+    ]},
+    { title: "Bölüm 2: Dürüst Konuşma", sents: [
+      { en: "I call my closest friend because he always tells the truth.", tr: "En yakın arkadaşımı arıyorum çünkü hep doğruyu söyler." },
+      { en: "He asks, if you don't try now, when will you?", tr: "Şimdi denemezsen ne zaman deneyeceksin diye soruyor." },
+      { en: "If it fails, you can always get another job.", tr: "Başarısız olursa her zaman başka bir iş bulabilirsin." },
+      { en: "That single line clears my head completely.", tr: "O tek cümle kafamı tamamen netleştiriyor." }
+    ]},
+    { title: "Bölüm 3: Yeni Başlangıç", sents: [
+      { en: "The next morning, I write a short, respectful message.", tr: "Ertesi sabah kısa ve saygılı bir mesaj yazıyorum." },
+      { en: "I'm ready to bet on myself this time.", tr: "Bu sefer kendime güvenmeye hazırım." },
+      { en: "We'll figure out the hard parts as we go.", tr: "Zor kısımları yolda çözeriz." },
+      { en: "I've never felt this excited about a Monday.", tr: "Bir pazartesi için hiç bu kadar heyecanlı hissetmemiştim." }
+    ]}
+  ]},
+  { id: "b6", level: 3, title: "Beklenmeyen Mesaj", sub: "Eski arkadaşla yüzleşme ve temiz sayfa", chapters: [
+    { title: "Bölüm 1: Eski İsim", sents: [
+      { en: "Out of nowhere, an old friend sends me a message.", tr: "Durup dururken eski bir arkadaşım bana mesaj atıyor." },
+      { en: "We haven't talked in almost three years.", tr: "Neredeyse üç yıldır konuşmadık." },
+      { en: "He writes, hey, are you free for coffee tonight?", tr: "Selam, bu akşam kahveye müsait misin diye yazıyor." },
+      { en: "At first I hesitate, then I say sure.", tr: "Önce tereddüt ediyorum, sonra tabii diyorum." }
+    ]},
+    { title: "Bölüm 2: Kahve Masası", sents: [
+      { en: "We sit down and it's quiet for a second.", tr: "Oturuyoruz ve bir saniye sessizlik oluyor." },
+      { en: "He says, my bad for disappearing back then.", tr: "O zamanlar kaybolduğum için benim hatam diyor." },
+      { en: "Life got messy and I didn't know how to fix it.", tr: "Hayat karıştı ve nasıl düzelteceğimi bilemedim." },
+      { en: "I tell him I'm glad he finally reached out.", tr: "Sonunda ulaştığı için mutlu olduğumu söylüyorum." }
+    ]},
+    { title: "Bölüm 3: Temiz Sayfa", sents: [
+      { en: "An hour passes like ten minutes.", tr: "Bir saat on dakika gibi geçiyor." },
+      { en: "We laugh about old mistakes and talk about future plans.", tr: "Eski hatalara gülüp gelecek planlarını konuşuyoruz." },
+      { en: "Sometimes you just need to let go of old pride.", tr: "Bazen sadece eski gururu bırakmak gerekiyor." },
+      { en: "We agree to hang out again next weekend.", tr: "Gelecek hafta sonu tekrar takılmaya anlaşıyoruz." }
+    ]}
+  ]}
+];
+
+const LISTENING = [
+  { id: "l1", level: 1, title: "Sabah Kahvesi", en: "Hey, I'm running late today, so I'll grab a coffee at the office.", tr: "Selam, bugün geç kalıyorum bu yüzden ofiste kahve alacağım.", chunks: ["running late", "grab a coffee"] },
+  { id: "l2", level: 1, title: "Yorgun Akşam", en: "I'm very tired because I worked all day. I'm gonna sleep early.", tr: "Çok yorgunum çünkü bütün gün çalıştım. Erken uyuyacağım.", chunks: ["because", "gonna sleep"] },
+  { id: "l3", level: 1, title: "Havalimanı Değişikliği", en: "Excuse me, did the gate change for the London flight?", tr: "Affedersiniz, Londra uçuşunun kapısı değişti mi?", chunks: ["gate change"] },
+  { id: "l4", level: 2, title: "Patron Sesli Notu", en: "We need to finish this report before noon. Lemme know if you're stuck.", tr: "Bu raporu öğleden önce bitirmemiz lazım. Takılırsan haber ver.", chunks: ["lemme know", "stuck"] },
+  { id: "l5", level: 2, title: "Spor Sohbeti", en: "My bad, I gotta cancel the gym tonight. I'm stuck in traffic.", tr: "Benim hatam, bu akşamki sporu iptal etmem lazım. Trafikte kaldım.", chunks: ["my bad", "gotta cancel"] },
+  { id: "l6", level: 2, title: "Kira Pazarlığı", en: "If I pay for six months upfront, can we lower the rent a bit?", tr: "Altı aylığı peşin ödersem kirayı biraz düşürebilir miyiz?", chunks: ["pay upfront", "a bit"] },
+  { id: "l7", level: 2, title: "Teknik Gecikme", en: "The app crashed right before the demo, but we fixed it in ten minutes.", tr: "Uygulama sunumdan hemen önce çöktü ama on dakikada düzelttik.", chunks: ["crashed", "fixed it"] },
+  { id: "l8", level: 3, title: "Restoran Hesabı", en: "No worries, I got the bill this time. You can pay next time.", tr: "Sorun değil, bu sefer hesabı ben ödüyorum. Bir dahakine sen ödersin.", chunks: ["I got the bill"] },
+  { id: "l9", level: 3, title: "Doktor Kısaca", en: "It's nothing serious, just drink more water and get some real rest.", tr: "Ciddi bir şey değil, sadece daha fazla su iç ve iyice dinlen.", chunks: ["nothing serious", "real rest"] },
+  { id: "l10", level: 3, title: "Hafta Sonu Planı", en: "It depends on the weather. If it's nice, I'm totally down to hang out.", tr: "Havaya bağlı. Güzel olursa takılmaya kesinlikle varım.", chunks: ["depends on", "down to hang out"] }
+];
+
+const SCENARIOS = [
+  { id: "cafe", title: "Kafe Siparişi", icon: "☕", turns: [
+    { them: "Hey! What can I get you today?", themTr: "Selam! Sana ne vereyim?", prompt: "Buzlu kahve istiyorum de.", answer: "I want an iced coffee", accepted: ["Iced coffee please", "Can I get an iced coffee"] },
+    { them: "Anything else?", themTr: "Başka bir şey?", prompt: "Hayır teşekkürler hepsi bu de.", answer: "No thanks that's all", accepted: ["No thanks", "That's it"] }
+  ]},
+  { id: "late", title: "Geç Kalma", icon: "⏰", turns: [
+    { them: "Where are you?", themTr: "Neredesin?", prompt: "Yoldayım ama trafik var de.", answer: "I'm on my way but there is traffic", accepted: ["I'm on my way"] },
+    { them: "No worries, take your time!", themTr: "Sorun değil, acele etme!", prompt: "Sağ ol yakında görüşürüz de.", answer: "Thanks see you soon", accepted: ["See you thanks"] }
+  ]},
+  { id: "meeting", title: "Toplantı", icon: "💼", turns: [
+    { them: "Are you free for a quick call?", themTr: "Kısa arama için müsait misin?", prompt: "Şu an müsait değilim de.", answer: "I'm not free right now", accepted: ["I'm busy right now"] },
+    { them: "Tomorrow at 10?", themTr: "Yarın 10'da?", prompt: "Harika yarın konuşuruz de.", answer: "Great talk tomorrow", accepted: ["Sounds good"] }
+  ]},
+  { id: "gym", title: "Spor Salonu", icon: "🏋️", turns: [
+    { them: "Going to the gym today?", themTr: "Bugün spora gidecek misin?", prompt: "Evet işten sonra gideceğim de.", answer: "Yes I'm going after work", accepted: ["After work yes"] },
+    { them: "Wanna go together?", themTr: "Beraber gidelim mi?", prompt: "Ben varım de.", answer: "I'm down", accepted: ["Sure"] }
+  ]},
+  { id: "metro", title: "Metro", icon: "🚇", turns: [
+    { them: "Need help?", themTr: "Yardım lazım mı?", prompt: "En yakın metro nerede de.", answer: "Where is the nearest metro", accepted: ["Where is the subway"] },
+    { them: "Go straight and turn left.", themTr: "Düz git ve sola dön.", prompt: "Anladım teşekkürler de.", answer: "I get it thanks", accepted: ["Got it thanks"] }
+  ]},
+  { id: "market", title: "Market", icon: "🛒", turns: [
+    { them: "Find everything okay?", themTr: "Her şeyi buldun mu?", prompt: "Evet bu ne kadar de.", answer: "Yes how much is this", accepted: ["How much is it"] },
+    { them: "Need a bag?", themTr: "Poşet lazım mı?", prompt: "Hayır teşekkürler de.", answer: "No thanks", accepted: [] }
+  ]}
+];
+
+const VAULT = [
+  ["Çekirdek Fiiller", "get", "almak / varmak / anlamak / olmak"], ["Çekirdek Fiiller", "make", "yapmak (üretmek)"],
+  ["Çekirdek Fiiller", "do", "yapmak (görev)"], ["Çekirdek Fiiller", "take", "almak / sürmek"],
+  ["Çekirdek Fiiller", "go", "gitmek"], ["Çekirdek Fiiller", "come", "gelmek"],
+  ["Çekirdek Fiiller", "have", "sahip olmak / var"], ["Çekirdek Fiiller", "give", "vermek"],
+  ["Çekirdek Fiiller", "want", "istemek"], ["Çekirdek Fiiller", "need", "ihtiyaç duymak / lazım"],
+  ["Çekirdek Fiiller", "know", "bilmek / tanımak"], ["Çekirdek Fiiller", "think", "düşünmek / sanmak"],
+  ["Çekirdek Fiiller", "see", "görmek / anlamak"], ["Çekirdek Fiiller", "look", "bakmak / görünmek"],
+  ["Çekirdek Fiiller", "find", "bulmak"], ["Çekirdek Fiiller", "tell", "anlatmak / söylemek"],
+  ["Çekirdek Fiiller", "say", "demek / söylemek"], ["Çekirdek Fiiller", "try", "denemek / çalışmak"],
+  ["Çekirdek Fiiller", "leave", "ayrılmak / bırakmak"], ["Çekirdek Fiiller", "check", "kontrol etmek"],
+  ["Hazır Kalıplar", "It depends on...", "...e bağlı"], ["Hazır Kalıplar", "I'm running late", "Geç kalıyorum"],
+  ["Hazır Kalıplar", "No worries", "Sorun değil"], ["Hazır Kalıplar", "I'm down", "Ben varım"],
+  ["Hazır Kalıplar", "My bad", "Benim hatam"], ["Hazır Kalıplar", "I get it", "Anladım"],
+  ["Hazır Kalıplar", "Makes sense", "Mantıklı"], ["Hazır Kalıplar", "Take your time", "Acele etme"],
+  ["Hazır Kalıplar", "I'm on my way", "Yoldayım"], ["Hazır Kalıplar", "No idea", "Hiç fikrim yok"],
+  ["Hazır Kalıplar", "Never mind", "Boş ver"], ["Hazır Kalıplar", "Up to you", "Sana kalmış"],
+  ["Hazır Kalıplar", "Sounds good", "Kulağa hoş geliyor / olur"], ["Hazır Kalıplar", "I'm stuck", "Takıldım / kaldım"],
+  ["Hazır Kalıplar", "Fair enough", "Makul"], ["Hazır Kalıplar", "Long story short", "Uzun lafın kısası"],
+  ["Sokak Dili", "gonna", "going to (yapacağım)"], ["Sokak Dili", "wanna", "want to (istiyorum)"],
+  ["Sokak Dili", "gotta", "have to (lazım)"], ["Sokak Dili", "dunno", "bilmiyorum"],
+  ["Sokak Dili", "lemme", "bırak yapayım"], ["Sokak Dili", "gimme", "bana ver"],
+  ["Sokak Dili", "kinda", "biraz / gibi"], ["Sokak Dili", "gotcha", "anladım / yakaladım"],
+  ["İkili Fiiller", "figure out", "çözmek / anlamak"], ["İkili Fiiller", "give up", "pes etmek"],
+  ["İkili Fiiller", "hang out", "takılmak"], ["İkili Fiiller", "show up", "gelmek / görünmek"],
+  ["İkili Fiiller", "run out of", "tükenmek / bitmek"], ["Bağlaçlar", "because", "çünkü"],
+  ["Bağlaçlar", "actually", "aslında"], ["Bağlaçlar", "already", "zaten / çoktan"]
+].map((x, i) => ({ id: "v" + i, cat: x[0], en: x[1], tr: x[2] }));
+
+const GUIDE_TOPICS = [
+  ["am/is/are vs do/does", "Hareket/iş YOKSA (yorgun, hazır, evde) am/is/are. Hareket/iş VARSA (work, go, like) sade fiil veya do/does."],
+  ["make vs do", "Ortaya yeni bir şey çıkıyorsa MAKE (make coffee, make a plan). Görev/rutinse DO (do homework, do nothing)."],
+  ["say vs tell", "Kişi belirtiyorsan TELL (Tell me). Sadece sözü aktarıyorsan SAY (He said yes)."],
+  ["in / on / at", "IN = kutu içi (ay, yıl, şehir). ON = gün/yüzey (on Monday, on the bus). AT = iğne ucu (at 7, at work)."],
+  ["will vs gonna", "Önceden planladıysan GONNA (I'm gonna sleep). O an karar verdiysen WILL (I'll check now)."],
+  ["for vs since", "Süre veriyorsan FOR (for 2 hours). Başlangıç noktasıysa SINCE (since Monday)."],
+  ["have to vs must", "Günlük hayatta zorunluluk için neredeyse hep HAVE TO / GOTTA kullanılır."]
+];
+
+// ============================================================
+// 7. HELPERS & SRS
+// ============================================================
+function shuffle(a) { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
+function isUnlocked(id) { return state.settings.previewUnlock || id === 1 || state.unlockedLessons.includes(id); }
+function touchDaily(flag = null) {
+  const t = todayISO();
+  if (state.dailyStats.date !== t) state.dailyStats = { date: t, warmupDone: false, lessonDone: false, readDone: false, dialogueDone: false, answered: 0, correct: 0 };
+  if (flag) state.dailyStats[flag] = true;
+  if (state.lastActiveDate !== t) {
+    const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    state.streak = state.lastActiveDate === y ? state.streak + 1 : 1;
+    state.lastActiveDate = t;
+  }
+}
+function getAllSrs() {
+  const b = state.savedWords.map(w => ({ ...w, _kind: "book" }));
+  const q = state.srsQueue.map(s => ({ key: s.id, word: s.en, tr: s.tr, box: s.box || 0, nextDue: s.nextDue || 0, lookupCount: 1, _kind: "srs" }));
+  return [...b, ...q];
+}
+function getDueSrs() {
+  const now = Date.now();
+  return getAllSrs().filter(x => (x.nextDue || 0) <= now).sort((a, b) => ((b._kind === "book" ? 1 : 0) - (a._kind === "book" ? 1 : 0)) || ((b.lookupCount || 0) - (a.lookupCount || 0)));
+}
+function updateChrome() {
+  const due = getDueSrs().length;
+  const nb = document.getElementById("nav-badge");
+  if (nb) { if (due > 0) { nb.textContent = String(due); nb.classList.remove("hidden"); } else nb.classList.add("hidden"); }
+  const hs = document.getElementById("hdr-streak");
+  if (hs) hs.textContent = "🔥 " + state.streak;
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    const on = b.dataset.tab === state.activeTab;
+    b.className = "nav-btn tap relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-bold " + (on ? "text-sky-400 bg-sky-400/10" : "text-slate-400");
+  });
+}
+function setLevelStart(startId) {
+  state.placementCompleted = true;
+  state.activePlacement = null;
+  state.placementResult = { total: startId >= 10 ? 85 : startId >= 7 ? 60 : startId >= 4 ? 35 : 0, startLesson: startId };
+  for (let i = 1; i <= startId; i++) if (!state.unlockedLessons.includes(i)) state.unlockedLessons.push(i);
+  touchDaily(); saveState();
+}
+
+// ============================================================
+// 8. RENDER ROUTER & VIEWS
+// ============================================================
+function render() {
+  audioMap = {}; audioSeq = 0;
+  updateChrome();
+  const root = document.getElementById("app-root");
+  if (!root) return;
+
+  if (state.activePlacement && state.activePlacement.inProgress) { renderPlacement(root); return; }
+  if (!state.placementCompleted) { renderOnboarding(root); return; }
+  if (state.activeLesson && state.activeLesson.inProgress && state.activeTab === "lessons") { renderLessonSession(root); return; }
+  if (state.activeDialogue && state.activeDialogue.inProgress) { renderDialogue(root); return; }
+  if (activeReader && state.activeTab === "library") { renderReader(root); return; }
+
+  if (state.activeTab === "today") renderToday(root);
+  else if (state.activeTab === "lessons") renderLessons(root);
+  else if (state.activeTab === "library") renderLibrary(root);
+  else if (state.activeTab === "listening") renderListening(root);
+  else renderMenu(root);
+}
+
+function renderOnboarding(root) {
+  root.innerHTML = `
+    <div class="py-6 space-y-4">
+      <div class="bg-[#1e293b] border border-slate-700 rounded-3xl p-6 text-center space-y-4">
+        <div class="inline-block px-3 py-1 rounded-full bg-sky-400/15 text-sky-300 text-xs font-bold">MANTIK EN v5 · Ezbersiz İngilizce</div>
+        <h1 class="font-extrabold text-2xl leading-tight">Elma armut yok.<br><span class="text-emerald-400">Mantık &amp; Kütüphane</span> ile hızlan.</h1>
+        <p class="text-xs text-slate-300 leading-relaxed">Akademik terim olmadan, günlük konuşmayı çözen 12 ders ve dokunulabilir İngilizce kitaplar.</p>
+        <div class="space-y-2.5 pt-2">
+          <button type="button" data-action="start-placement" class="tap w-full rounded-2xl bg-sky-400 text-[#0f172a] font-extrabold text-sm">Seviye Testine Başla (12 Soru)</button>
+          <button type="button" data-action="open-overlay" data-overlay="level-modal" class="tap w-full rounded-2xl bg-[#0f172a] border border-slate-600 text-slate-100 font-bold text-sm">Testi Atla / Seviyemi Seç</button>
+          <button type="button" data-action="open-overlay" data-overlay="restore-modal" class="tap w-full rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-bold text-sm">Yedek Kodum Var (Geri Yükle)</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderToday(root) {
+  const due = getDueSrs();
+  const dueBooks = due.filter(x => x._kind === "book").length;
+  const passed = Object.values(state.lessonMastery).filter(v => v >= 85).length;
+  const nextLesson = LESSONS.find(l => isUnlocked(l.id) && (state.lessonMastery[l.id] || 0) < 85) || LESSONS[0];
+  const ds = state.dailyStats.date === todayISO() ? state.dailyStats : DEFAULT_STATE.dailyStats;
+
+  root.innerHTML = `
+    <div class="space-y-3.5">
+      <div class="bg-[#1e293b] border border-slate-700 rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div><div class="text-[11px] font-bold text-sky-400">${state.xp} XP · ${passed}/12 Ders</div><h1 class="font-extrabold text-xl">Bugünkü Akış</h1></div>
+          <div class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-extrabold">🔥 ${state.streak} gün</div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-[#0f172a] border border-slate-700"><div class="text-sm font-extrabold text-amber-400">${due.length}</div><div class="text-[10px] text-slate-400">Tekrar</div></div>
+          <div class="p-2 rounded-xl bg-[#0f172a] border border-slate-700"><div class="text-sm font-extrabold text-sky-400">${state.savedWords.length}</div><div class="text-[10px] text-slate-400">Kitaptan</div></div>
+          <div class="p-2 rounded-xl bg-[#0f172a] border border-slate-700"><div class="text-sm font-extrabold text-rose-400">${state.mistakes.length}</div><div class="text-[10px] text-slate-400">Hata</div></div>
+        </div>
+      </div>
+
+      ${state.activePlacement && state.activePlacement.paused ? `
+        <div class="p-3.5 rounded-2xl bg-sky-400/15 border border-sky-400/40 flex items-center justify-between gap-2">
+          <div class="text-xs"><strong class="text-sky-300">Yarım kalan test</strong><div class="text-slate-300">Soru ${state.activePlacement.idx + 1}/${PLACEMENT_QS.length}</div></div>
+          <button type="button" data-action="resume-placement" class="tap px-3.5 rounded-xl bg-sky-400 text-[#0f172a] font-extrabold text-xs">Devam Et</button>
+        </div>` : ""}
+
+      <button type="button" data-action="open-menu-sub" data-sub="srs" class="w-full text-left bg-[#1e293b] border ${ds.warmupDone ? "border-emerald-500/50" : "border-slate-700"} rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold ${ds.warmupDone ? "bg-emerald-500/20 text-emerald-400" : "bg-amber-500/15 text-amber-400"}">${ds.warmupDone ? "✓" : "1"}</div>
+        <div class="flex-1 min-w-0">
+          <div class="font-bold text-sm">Isınma (3 dk) · SRS Tekrar</div>
+          <div class="text-xs text-slate-400">${due.length ? due.length + " kart bekliyor" + (dueBooks ? " · 📖 " + dueBooks + " kitaptan" : "") : "Tüm tekrarlar güncel!"}</div>
+        </div>
+      </button>
+
+      <button type="button" data-action="open-lesson" data-id="${nextLesson.id}" class="w-full text-left bg-[#1e293b] border ${ds.lessonDone ? "border-emerald-500/50" : "border-sky-400/50"} rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold ${ds.lessonDone ? "bg-emerald-500/20 text-emerald-400" : "bg-sky-400/15 text-sky-400"}">${ds.lessonDone ? "✓" : "2"}</div>
+        <div class="flex-1 min-w-0">
+          <div class="font-bold text-sm">Yeni Mantık + Yazma (10 dk)</div>
+          <div class="text-xs text-slate-400 truncate">Ders ${nextLesson.id}: ${esc(nextLesson.title)}</div>
+        </div>
+      </button>
+
+      <button type="button" data-action="start-dialogue" data-id="cafe" class="w-full text-left bg-[#1e293b] border ${ds.dialogueDone ? "border-emerald-500/50" : "border-slate-700"} rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold ${ds.dialogueDone ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-800 text-slate-200"}">${ds.dialogueDone ? "✓" : "3"}</div>
+        <div class="flex-1 min-w-0">
+          <div class="font-bold text-sm">Mini Görev (5 dk) · Diyalog</div>
+          <div class="text-xs text-slate-400">Gerçek hayat senaryosu (Kafe Siparişi)</div>
+        </div>
+      </button>
+    </div>`;
+}
+
+function renderLessons(root) {
+  const passed = Object.values(state.lessonMastery).filter(v => v >= 85).length;
+  const list = LESSONS.filter(l => {
+    const ok = (state.lessonMastery[l.id] || 0) >= 85;
+    if (lessonsFilter === "done") return ok;
+    if (lessonsFilter === "next") return isUnlocked(l.id) && !ok;
+    return true;
+  });
+  root.innerHTML = `
+    <div class="space-y-3">
+      <div><h1 class="font-extrabold text-xl">12 Lego Dersi</h1><p class="text-xs text-slate-400">${passed}/12 tamamlandı · %85 geçme kapısı</p></div>
+      <div class="flex gap-1.5">
+        ${[["all", "Tümü"], ["next", "Sıradaki"], ["done", "Biten"]].map(([k, lbl]) => `<button type="button" data-action="lesson-filter" data-key="${k}" class="px-3 py-1.5 rounded-full text-[11px] font-bold border ${lessonsFilter === k ? "bg-sky-400/20 border-sky-400 text-sky-300" : "bg-[#1e293b] border-slate-700 text-slate-400"}">${lbl}</button>`).join("")}
+      </div>
+      <div class="space-y-2">
+        ${list.map(l => {
+          const un = isUnlocked(l.id), pct = state.lessonMastery[l.id] || 0, ok = pct >= 85;
+          return `<button type="button" data-action="${un ? "open-lesson" : "locked-toast"}" data-id="${l.id}" class="w-full text-left bg-[#1e293b] border ${ok ? "border-emerald-500/50" : un ? "border-slate-700" : "border-slate-800 opacity-60"} rounded-2xl p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm ${ok ? "bg-emerald-500/20 text-emerald-400" : un ? "bg-[#0f172a] text-sky-400" : "bg-[#0f172a] text-rose-400"}">${ok ? "✓" : un ? l.id : "🔒"}</div>
+            <div class="flex-1 min-w-0"><div class="font-bold text-sm truncate">${l.id}. ${esc(l.title)}</div><div class="text-xs text-slate-400 truncate">${esc(l.goal)}</div></div>
+            <div class="text-xs font-extrabold ${ok ? "text-emerald-400" : pct > 0 ? "text-amber-400" : "text-slate-500"}">%${pct}</div>
+          </button>`;
+        }).join("")}
+      </div>
+    </div>`;
+}
+
+function renderCardInner(c, ls = null) {
+  let h = "";
+  if (c.title) h += `<h2 class="font-extrabold text-lg">${esc(c.title)}</h2>`;
+  if (c.formula) h += `<div class="flex flex-wrap gap-1.5">${c.formula.map(f => `<span class="px-3 py-1.5 rounded-xl bg-sky-400/15 border border-sky-400/35 text-sky-300 text-xs font-bold">${esc(f)}</span>`).join("")}</div>`;
+  if (c.text) h += `<p class="text-sm text-slate-200 leading-relaxed">${esc(c.text)}</p>`;
+  if (c.tip) h += `<div class="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-sm font-semibold leading-relaxed">💡 ${esc(c.tip)}</div>`;
+  if (c.ex) h += `<div class="space-y-2">${c.ex.map(([en, tr]) => `<div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 flex items-center justify-between gap-2"><div><div class="text-sm font-bold">${esc(en)}</div><div class="text-xs text-slate-400">${esc(tr)}</div></div>${aBtn(en, "▶")}</div>`).join("")}</div>`;
+  if (c.wrong) h += `<div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/35 text-xs space-y-1"><div class="text-rose-400 font-bold">❌ ${esc(c.wrong)}</div><div class="text-emerald-400 font-bold">✅ ${esc(c.right)}</div><div class="text-slate-300">${esc(c.why)}</div></div>`;
+  if (c.check) h += `<div class="p-3.5 rounded-2xl bg-[#0f172a] border border-slate-700 space-y-2"><div class="text-xs font-bold text-sky-300">Mini Isınma: ${esc(c.check.q)}</div><div class="grid grid-cols-2 gap-1.5">${c.check.opts.map((o, i) => `<button type="button" data-action="warmup-pick" data-idx="${i}" data-key="${c.check.ok}" class="tap rounded-xl border text-xs font-bold ${ls && ls.warmup === i ? (i === c.check.ok ? "bg-emerald-500/20 border-emerald-500 text-emerald-300" : "bg-rose-500/20 border-rose-500 text-rose-300") : "bg-slate-800 border-slate-700"}">${esc(o)}</button>`).join("")}</div></div>`;
+  return h;
+}
+
+function ensureMatch(obj, q) {
+  if (!obj.match || obj.match.qId !== (q.id || "m")) {
+    obj.match = { qId: q.id || "m", enOrder: q.pairs.map(p => p.id), trOrder: shuffle(q.pairs.map(p => p.id)), selEn: null, selTr: null, done: [], flash: [] };
+  }
+  return obj.match;
+}
+
+function renderMatchBoard(m, q, scope) {
+  const map = Object.fromEntries(q.pairs.map(p => [p.id, p]));
+  return `<div class="text-xs font-bold text-amber-400 mb-2">Eşleştir (${m.done.length}/${q.pairs.length})</div>
+    <div class="grid grid-cols-2 gap-2">
+      <div class="space-y-2">${m.enOrder.map(id => {
+        const d = m.done.includes(id), s = m.selEn === id, fl = m.flash.includes("en:" + id);
+        return `<button type="button" ${d ? "disabled data-lock-done=\"1\"" : ""} data-action="match-pick" data-scope="${scope}" data-side="en" data-id="${id}" class="tap w-full rounded-xl border text-xs font-bold ${d ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 opacity-70" : fl ? "match-wrong" : s ? "bg-sky-400/20 border-sky-400 text-sky-300" : "bg-slate-800 border-slate-700"}">${esc(map[id].en)}</button>`;
+      }).join("")}</div>
+      <div class="space-y-2">${m.trOrder.map(id => {
+        const d = m.done.includes(id), s = m.selTr === id, fl = m.flash.includes("tr:" + id);
+        return `<button type="button" ${d ? "disabled data-lock-done=\"1\"" : ""} data-action="match-pick" data-scope="${scope}" data-side="tr" data-id="${id}" class="tap w-full rounded-xl border text-xs font-semibold ${d ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 opacity-70" : fl ? "match-wrong" : s ? "bg-sky-400/20 border-sky-400 text-sky-300" : "bg-slate-800 border-slate-700"}">${esc(map[id].tr)}</button>`;
+      }).join("")}</div>
+    </div>`;
+}
+
+function renderLessonSession(root) {
+  const ls = state.activeLesson, l = LESSONS.find(x => x.id === ls.lessonId);
+  let body = "";
+  if (ls.mode === "learn") {
+    const c = l.cards[ls.cardIdx] || l.cards[0];
+    body = lessonAllCards
+      ? `<div class="space-y-2.5">${l.cards.map(x => `<div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-2">${renderCardInner(x)}</div>`).join("")}<button type="button" data-action="lesson-quiz-go" class="tap w-full rounded-xl bg-emerald-500 text-[#0f172a] font-extrabold text-sm">Sınava Başla →</button></div>`
+      : `<div class="bg-[#1e293b] border border-slate-700 rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between"><span class="text-xs font-bold text-sky-400">${esc(c.tag)} (${ls.cardIdx + 1}/${l.cards.length})</span><button type="button" data-action="lesson-all-toggle" class="text-[11px] font-bold text-slate-300 underline">Hepsini Gör</button></div>
+          ${renderCardInner(c, ls)}
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            ${ls.cardIdx > 0 ? `<button type="button" data-action="lesson-card-prev" class="tap rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold">← Geri</button>` : `<div></div>`}
+            <button type="button" data-action="lesson-card-next" class="tap rounded-xl bg-sky-400 text-[#0f172a] font-extrabold text-sm">${ls.cardIdx < l.cards.length - 1 ? "Sonraki Kart →" : "Sınava Geç →"}</button>
+          </div>
+        </div>`;
+  } else if (ls.mode === "quiz") {
+    if (ls.qIdx >= ls.items.length) { ls.mode = "result"; saveState(); renderLessonSession(root); return; }
+    const q = ls.items[ls.qIdx];
+    const pct = Math.round((ls.qIdx / ls.items.length) * 100);
+    let qHtml = "";
+    if (q.type === "match") qHtml = renderMatchBoard(ensureMatch(ls, q), q, "lesson");
+    else if (q.type === "builder") {
+      const tiles = q.tokens.map((w, i) => ({ id: "tile_" + i, w }));
+      const placed = (ls.placed || []).map(id => tiles.find(t => t.id === id)).filter(Boolean);
+      const bank = tiles.filter(t => !(ls.placed || []).includes(t.id));
+      qHtml = `<div class="text-xs font-bold text-sky-400 mb-1">Lego Bloklarını Diz</div><div class="font-extrabold text-lg mb-3">${esc(q.prompt)}</div>
+        <div class="min-h-[52px] p-2.5 rounded-2xl bg-[#0f172a] border border-dashed border-slate-600 flex flex-wrap gap-2 mb-3">${placed.map(t => `<button type="button" data-action="b-rem" data-scope="lesson" data-id="${t.id}" class="tap px-3 rounded-xl bg-sky-400/20 border border-sky-400 text-sky-300 text-xs font-bold">${esc(t.w)}</button>`).join("")}</div>
+        <div class="flex flex-wrap gap-2 mb-4">${bank.map(t => `<button type="button" data-action="b-add" data-scope="lesson" data-id="${t.id}" class="tap px-3.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold">${esc(t.w)}</button>`).join("")}</div>
+        ${!ls.fb ? `<button type="button" data-action="lesson-check" class="tap w-full rounded-xl bg-emerald-500 text-[#0f172a] font-extrabold text-sm">Kontrol Et</button>` : ""}`;
+    } else {
+      qHtml = `<div class="text-xs font-bold ${q.fromBook ? "text-amber-300" : "text-sky-400"} mb-1">${q.fromBook ? "📖 Kitaptan Baktığın Kelime" : q.dir === "en2tr" ? "İngilizce → Türkçe" : "Türkçe → İngilizce"}</div>
+        <div class="font-extrabold text-lg flex items-center justify-between gap-2 mb-3"><span>${esc(q.prompt)}</span>${q.dir === "en2tr" ? aBtn(q.prompt) : ""}</div>
+        ${!ls.fb ? `<input id="lq-inp" type="text" data-draft="lesson" value="${esc(ls.draft || "")}" placeholder="Cevabını yaz..." class="w-full bg-[#0f172a] border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-sky-400 mb-3" /><button type="button" data-action="lesson-check" class="tap w-full rounded-xl bg-emerald-500 text-[#0f172a] font-extrabold text-sm">Kontrol Et</button>` : ""}`;
+    }
+    body = `<div class="space-y-3"><div class="h-2 bg-[#1e293b] rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>
+      <div class="bg-[#1e293b] border border-slate-700 rounded-3xl p-5 space-y-4">${qHtml}
+      ${ls.fb ? `<div class="p-3.5 rounded-2xl border text-xs space-y-2 ${ls.fb.status === "correct" ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-200" : ls.fb.status === "typo" ? "bg-amber-500/15 border-amber-500/40 text-amber-200" : "bg-rose-500/15 border-rose-500/40 text-rose-200"}">
+        <div class="font-extrabold">${ls.fb.status === "correct" ? "✅ Doğru!" : ls.fb.status === "typo" ? "⚠️ Doğru (Ufak Yazım Farkı)" : "❌ Yanlış"}</div>
+        <div>${esc(ls.fb.text)}</div>
+        ${ls.fb.ideal ? `<div class="flex items-center justify-between text-white"><span>Doğrusu: <strong>${esc(ls.fb.ideal)}</strong></span>${aBtn(ls.fb.ideal)}</div>` : ""}
+        <button type="button" data-action="lesson-next-q" class="tap w-full rounded-xl bg-sky-400 text-[#0f172a] font-extrabold text-sm">Sonraki Soru →</button>
+      </div>` : ""}</div></div>`;
+  } else {
+    const avg = ls.results.length ? Math.round((ls.results.reduce((a, r) => a + r.score, 0) / ls.results.length) * 100) : 0;
+    const ok = avg >= 85;
+    state.lessonMastery[l.id] = Math.max(state.lessonMastery[l.id] || 0, avg);
+    if (ok) { if (l.id < 12 && !state.unlockedLessons.includes(l.id + 1)) state.unlockedLessons.push(l.id + 1); touchDaily("lessonDone"); state.xp += 40; }
+    state.activeLesson = null; saveState();
+    body = `<div class="bg-[#1e293b] border ${ok ? "border-emerald-500/50" : "border-rose-500/50"} rounded-3xl p-6 text-center space-y-4">
+      <div class="text-4xl">${ok ? "🎉" : "💪"}</div><h2 class="font-extrabold text-2xl">${ok ? "Dersi Geçtin!" : "Biraz Daha Pratik"}</h2>
+      <div class="text-sm">Başarı: <strong class="${ok ? "text-emerald-400" : "text-rose-400"}">%${avg}</strong> (Geçme: %85)</div>
+      ${ok && l.id < 12 ? `<button type="button" data-action="open-lesson" data-id="${l.id + 1}" class="tap w-full rounded-xl bg-emerald-500 text-[#0f172a] font-extrabold text-sm">Sonraki Ders (${l.id + 1}) →</button>` : `<button type="button" data-action="open-lesson" data-id="${l.id}" class="tap w-full rounded-xl bg-amber-500 text-[#0f172a] font-extrabold text-sm">Tekrar Dene</button>`}
+      <button type="button" data-action="switch-tab" data-tab="lessons" class="tap w-full rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold">Ders Listesi</button>
+    </div>`;
+  }
+  root.innerHTML = `<div class="space-y-3"><div class="flex items-center justify-between text-xs"><button type="button" data-action="exit-lesson" class="tap px-3 rounded-xl bg-[#1e293b] border border-slate-700 font-bold">← Kaydet &amp; Çık</button><span class="font-bold">Ders ${l.id}</span></div>${body}</div>`;
+}
+
+function renderLibrary(root) {
+  const list = BOOKS.filter(b => libLevelFilter === "all" || String(b.level) === libLevelFilter);
+  root.innerHTML = `
+    <div class="space-y-3.5">
+      <div><h1 class="font-extrabold text-xl">Kütüphane</h1><p class="text-xs text-slate-400">Her kelimeye dokun, anlamını gör, otomatik Tekrar'a eklensin.</p></div>
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+        ${[["all", "Tümü"], ["1", "Seviye 1"], ["2", "Seviye 2"], ["3", "Seviye 3"]].map(([k, lbl]) => `<button type="button" data-action="lib-filter" data-key="${k}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${libLevelFilter === k ? "bg-sky-400/20 border-sky-400 text-sky-300" : "bg-[#1e293b] border-slate-700 text-slate-400"}">${lbl}</button>`).join("")}
+      </div>
+      <div class="space-y-2.5">${list.map(b => {
+        const done = b.chapters.filter((_, i) => state.library.completedChapters[b.id + ":" + i]).length;
+        const pct = Math.round((done / b.chapters.length) * 100);
+        return `<button type="button" data-action="open-book" data-id="${b.id}" data-idx="0" class="w-full text-left bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2"><div><span class="px-2 py-0.5 rounded-md bg-violet-400/15 text-violet-300 text-[10px] font-bold">Seviye ${b.level}</span><div class="font-extrabold text-base mt-1">${esc(b.title)}</div><div class="text-[11px] text-slate-400">${esc(b.sub)}</div></div><span class="text-xs font-extrabold ${pct === 100 ? "text-emerald-400" : "text-sky-400"}">%${pct}</span></div>
+          <div class="h-1.5 bg-[#0f172a] rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>
+        </button>`;
+      }).join("")}</div>
+    </div>`;
+}
+
+function renderTappable(en, bookId, chIdx, si) {
+  return String(en || "").split(/(\s+)/).map(tok => {
+    if (/^\s+$/.test(tok)) return tok;
+    const m = tok.match(/^([^a-zA-Z0-9']*)([a-zA-Z0-9']+)([^a-zA-Z0-9']*)$/);
+    if (!m) return esc(tok);
+    const [, pre, core, post] = m;
+    const key = lookupWord(core)?.key;
+    const sv = state.savedWords.find(w => w.key === key);
+    const cls = "rw" + (sv ? (sv.mastery >= 4 ? " rw-mastered" : " rw-saved") : "");
+    return `${esc(pre)}<span role="button" data-action="tap-word" data-key="${esc(core)}" data-id="${bookId}" data-idx="${chIdx}" data-si="${si}" class="${cls}">${esc(core)}</span>${esc(post)}`;
+  }).join("");
+}
+
+function renderReader(root) {
+  const b = BOOKS.find(x => x.id === activeReader.bookId);
+  if (!b) { activeReader = null; renderLibrary(root); return; }
+  const ci = activeReader.chIdx, ch = b.chapters[ci];
+  root.innerHTML = `
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" data-action="close-reader" class="tap px-3 rounded-xl bg-[#1e293b] border border-slate-700 text-xs font-bold">← Kitaplar</button>
+        <div class="flex gap-1">${b.chapters.map((_, i) => `<button type="button" data-action="open-book" data-id="${b.id}" data-idx="${i}" class="tap w-11 h-11 rounded-xl border text-xs font-bold ${i === ci ? "bg-sky-400 text-[#0f172a] border-sky-400" : "bg-[#1e293b] border-slate-700 text-slate-300"}">${i + 1}</button>`).join("")}</div>
+      </div>
+      <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-3.5">
+        <div class="text-[10px] font-bold text-violet-300">Seviye ${b.level} · ${esc(b.title)}</div>
+        <div class="font-extrabold text-base">${esc(ch.title)}</div>
+      </div>
+      <div class="space-y-2.5">${ch.sents.map((s, si) => {
+        const sk = b.id + ":" + ci + ":" + si, ui = readerUI[sk] || {}, kid = "rk_" + si;
+        return `<div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-2.5">
+          <div id="${kid}" class="text-[17px] leading-relaxed font-medium">${renderTappable(s.en, b.id, ci, si)}</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${aBtn(s.en, "0.75x", "0.75", kid)}
+            ${aBtn(s.en, "1.0x", "1.0", kid)}
+            <button type="button" data-action="sent-tr" data-key="${sk}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold">${ui.showTr ? "Gizle" : "Türkçesini Gör"}</button>
+            <button type="button" data-action="sent-try" data-key="${sk}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-violet-300 text-xs font-bold">Kendim Çevireyim</button>
+          </div>
+          ${ui.showTry ? `<div class="space-y-2 pt-1"><input type="text" data-draft-sent="${sk}" value="${esc(ui.draft || "")}" placeholder="Türkçe çevirini yaz..." class="w-full bg-[#0f172a] border border-slate-700 rounded-xl px-3.5 py-2.5 outline-none focus:border-sky-400" /><button type="button" data-action="sent-check" data-key="${sk}" data-id="${b.id}" data-idx="${ci}" data-si="${si}" class="tap w-full rounded-xl bg-violet-400 text-[#0f172a] font-extrabold text-xs">Kontrol Et</button></div>` : ""}
+          ${ui.fb ? `<div class="p-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-xs"><strong class="${ui.fb.pct >= 65 ? "text-emerald-400" : "text-amber-400"}">Anlam uyumu: %${ui.fb.pct}</strong></div>` : ""}
+          ${ui.showTr ? `<div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 text-sm text-emerald-300 font-semibold">${esc(s.tr)}</div>` : ""}
+        </div>`;
+      }).join("")}</div>
+      <button type="button" data-action="complete-chapter" data-id="${b.id}" data-idx="${ci}" class="tap w-full rounded-xl bg-emerald-500 text-[#0f172a] font-extrabold text-sm">${ci < b.chapters.length - 1 ? "Bölümü Tamamla &amp; Sonraki →" : "Kitabı Tamamla ✓"}</button>
+    </div>`;
+}
+
+function renderListening(root) {
+  const al = state.activeListening;
+  const p = LISTENING.find(x => x.id === al.passageId) || LISTENING[0];
+  root.innerHTML = `
+    <div class="space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div><h1 class="font-extrabold text-xl">Sesli &amp; Çeviri</h1><p class="text-xs text-slate-400">Önce kulağını zorla, sonra çevir.</p></div>
+        <button type="button" data-action="random-passage" class="tap px-3 rounded-xl bg-[#1e293b] border border-slate-700 text-[11px] font-bold">🎲 Rastgele</button>
+      </div>
+      <div class="bg-[#1e293b] border border-slate-700 rounded-3xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between"><span class="px-2 py-0.5 rounded-md bg-violet-400/15 text-violet-300 text-[10px] font-bold">Seviye ${p.level}</span><button type="button" data-action="audio-test" class="text-[11px] font-bold text-sky-400 underline">Ses Testi</button></div>
+        <h2 class="font-extrabold text-lg">${esc(p.title)}</h2>
+        <div class="flex gap-1.5">${[0.65, 0.85, 1.0, 1.15].map(r => `<button type="button" data-action="set-speed" data-key="${r}" class="flex-1 py-1.5 rounded-lg border text-[11px] font-bold ${state.settings.audioSpeed === r ? "bg-sky-400/20 border-sky-400 text-sky-300" : "bg-[#0f172a] border-slate-700 text-slate-400"}">${r}x</button>`).join("")}</div>
+        <div class="grid grid-cols-2 gap-2">${aBtn(p.en, "Dinle", "", "rk-lst")}<button type="button" data-action="stop-audio" class="px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-rose-400 text-[11px] font-bold">■ Durdur</button></div>
+        <button type="button" data-action="toggle-listen-reveal" class="tap w-full rounded-xl bg-[#0f172a] border border-slate-700 text-xs font-bold">${listenReveal ? "Metni Gizle" : "Metni Göster (Önce Dinle)"}</button>
+        <div id="rk-lst" class="p-3.5 rounded-2xl bg-[#0f172a] border border-slate-700 text-sm ${listenReveal ? "" : "transcript-blur"}">${esc(p.en)}</div>
+        ${listenReveal && p.chunks ? `<div class="flex flex-wrap gap-1.5">${p.chunks.map(c => `<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-[11px] font-bold">${esc(c)}</span>`).join("")}</div>` : ""}
+        <textarea data-draft="listening" rows="2" placeholder="Duyduğunu Türkçeye çevir..." class="w-full bg-[#0f172a] border border-slate-700 rounded-xl px-3.5 py-2.5 outline-none focus:border-sky-400">${esc(al.draft || "")}</textarea>
+        <button type="button" data-action="check-listen" data-id="${p.id}" class="tap w-full rounded-xl bg-emerald-500 text-[#0f172a] font-extrabold text-sm">Çeviriyi Kontrol Et</button>
+        ${listenFeedback && listenFeedback.id === p.id ? `<div class="p-3 rounded-2xl bg-[#0f172a] border border-slate-700 text-xs space-y-1"><strong class="text-emerald-400">Anlam uyumu: %${listenFeedback.pct}</strong><div class="text-slate-200">${esc(p.tr)}</div></div>` : ""}
+      </div>
+      <div class="text-[11px] text-slate-400 text-center">Aktif mod: ${esc(AudioEngine.mode)}</div>
+    </div>`;
+}
+
+function renderMenu(root) {
+  if (menuSub === "hub") {
+    const due = getDueSrs().length;
+    root.innerHTML = `<div class="space-y-3"><h1 class="font-extrabold text-xl">Menü</h1>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" data-action="open-menu-sub" data-sub="srs" class="text-left bg-[#1e293b] border border-amber-500/40 rounded-2xl p-4 space-y-1"><div class="text-xl">🔁</div><div class="font-bold text-sm">Tekrar (SRS)</div><div class="text-[11px] text-amber-300">${due} bekliyor</div></button>
+        <button type="button" data-action="open-menu-sub" data-sub="vault" class="text-left bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-1"><div class="text-xl">📦</div><div class="font-bold text-sm">Kelime Kasası</div><div class="text-[11px] text-slate-400">${VAULT.length + state.customVocab.length + state.savedWords.length} kayıt</div></button>
+        <button type="button" data-action="open-menu-sub" data-sub="dialogues" class="text-left bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-1"><div class="text-xl">💬</div><div class="font-bold text-sm">Diyaloglar</div><div class="text-[11px] text-slate-400">6 senaryo</div></button>
+        <button type="button" data-action="open-menu-sub" data-sub="mistakes" class="text-left bg-[#1e293b] border border-rose-500/35 rounded-2xl p-4 space-y-1"><div class="text-xl">📓</div><div class="font-bold text-sm">Hata Defteri</div><div class="text-[11px] text-rose-300">${state.mistakes.length} kayıt</div></button>
+        <button type="button" data-action="open-menu-sub" data-sub="stats" class="text-left bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-1"><div class="text-xl">📊</div><div class="font-bold text-sm">İstatistikler</div><div class="text-[11px] text-slate-400">Gelişim</div></button>
+        <button type="button" data-action="open-menu-sub" data-sub="guide" class="text-left bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-1"><div class="text-xl">💡</div><div class="font-bold text-sm">Mantık Rehberi</div><div class="text-[11px] text-slate-400">Hocaya Sor</div></button>
+      </div>
+      <button type="button" data-action="open-menu-sub" data-sub="settings" class="tap w-full rounded-2xl bg-[#1e293b] border border-sky-400/40 text-sky-300 font-bold text-sm">⚙️ Ayarlar &amp; Yedekleme (Yedek Kodu)</button>
+    </div>`;
+    return;
+  }
+
+  const back = `<button type="button" data-action="open-menu-sub" data-sub="hub" class="tap px-3 rounded-xl bg-[#1e293b] border border-slate-700 text-xs font-bold mb-3">← Menü</button>`;
+  if (menuSub === "settings") {
+    const last = state.lastSavedAt ? new Date(state.lastSavedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "—";
+    root.innerHTML = back + `<div class="space-y-3">
+      <div class="bg-[#1e293b] border border-sky-400/50 rounded-2xl p-4 space-y-3">
+        <div>
+          <div class="font-extrabold text-sm text-sky-300">🔑 Yedek Kodu (En Hızlı Yedek)</div>
+          <div class="text-[11px] text-slate-400">Sürüm: v5 · Kayıt: Bu Cihaz · Son Kayıt: ${last}</div>
+        </div>
+        <button type="button" data-action="gen-backup-code" class="tap w-full rounded-xl bg-sky-400 text-[#0f172a] font-extrabold text-xs">Yedek Kodunu Oluştur ve Kopyala</button>
+        ${generatedBackupCode ? `<textarea readonly rows="3" class="w-full bg-[#0f172a] border border-slate-700 rounded-xl p-2.5 text-[11px] text-emerald-300">${esc(generatedBackupCode)}</textarea>` : ""}
+        <div class="border-t border-slate-700 pt-3 space-y-2">
+          <textarea id="settings-restore-inp" rows="2" placeholder="Yedek kodunu (MANTIKEN5:...) buraya yapıştır..." class="w-full bg-[#0f172a] border border-slate-700 rounded-xl p-2.5 text-xs outline-none focus:border-emerald-400"></textarea>
+          <button type="button" data-action="restore-from-settings" class="tap w-full rounded-xl bg-emerald-500 text-[#0f172a] font-extrabold text-xs">Yedek Kodundan Geri Yükle</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-action="export-json" class="tap rounded-xl bg-[#1e293b] border border-slate-700 text-xs font-bold">JSON İndir</button>
+        <label class="tap rounded-xl bg-[#1e293b] border border-slate-700 text-xs font-bold flex items-center justify-center cursor-pointer">JSON Yükle<input id="import-json" type="file" accept="application/json" class="hidden" /></label>
+      </div>
+
+      <button type="button" data-action="open-overlay" data-overlay="level-modal" class="tap w-full rounded-xl bg-[#1e293b] border border-slate-700 text-xs font-bold text-amber-300">Seviyemi Değiştir / Testi Atla</button>
+      <button type="button" data-action="audio-test" class="tap w-full rounded-xl bg-[#1e293b] border border-slate-700 text-xs font-bold">Ses Motoru Testi (${esc(AudioEngine.mode)})</button>
+
+      <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 text-xs space-y-1.5 text-slate-300">
+        <div class="font-bold text-white">📱 Ana Ekrana Ekleme Rehberi</div>
+        <div><strong>Chrome:</strong> Sağ üst ⋮ → Ana ekrana ekle</div>
+        <div><strong>Samsung Internet:</strong> Sağ alt ≡ → Sayfayı şuraya ekle → Ana ekran</div>
+      </div>
+
+      <button type="button" data-action="unlock-ui" class="tap w-full rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold">Arayüz Kilidini Aç (Acil Kurtarma)</button>
+      <button type="button" data-action="confirm-reset" class="tap w-full rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold">Tüm Verileri Sıfırla</button>
+    </div>`;
+  } else if (menuSub === "srs") {
+    const due = getDueSrs();
+    const card = due[0] || null;
+    const rev = !!(state.activeSrs && state.activeSrs.rev);
+    root.innerHTML = back + (card ? `<div class="bg-[#1e293b] border border-slate-700 rounded-3xl p-5 space-y-4 text-center">
+      <div class="text-xs text-amber-300 font-bold">${card._kind === "book" ? "📖 Kitaptan Baktığın Kelime" : "SRS Kartı"} · Kutu ${Math.min(5, (card.box || 0) + 1)}/5</div>
+      <div class="font-extrabold text-2xl">${esc(card.word)}</div>
+      ${!rev ? `<button type="button" data-action="srs-reveal" class="tap w-full rounded-xl bg-sky-400 text-[#0f172a] font-extrabold text-sm">Cevabı Göster</button>` : `<div class="p-3.5 rounded-2xl bg-[#0f172a] border border-slate-700 font-bold text-emerald-400">${esc(card.tr)}</div><div class="grid grid-cols-2 gap-2"><button type="button" data-action="srs-rate" data-key="${esc(card.key)}" data-id="${card._kind}" data-idx="0" class="tap rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs">Unuttum (1 gün)</button><button type="button" data-action="srs-rate" data-key="${esc(card.key)}" data-id="${card._kind}" data-idx="1" class="tap rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs">Hatırladım (+kutu)</button></div>`}
+    </div>` : `<div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-6 text-center text-sm text-slate-300">Bugün bekleyen tekrar yok!</div>`);
+  } else if (menuSub === "vault") {
+    const q = vaultSearch.toLowerCase().trim();
+    const all = [...state.customVocab.map(c => ({ ...c, cat: "Kendi Eklediklerim" })), ...state.savedWords.map(w => ({ id: w.key, cat: "Kitaplardan", en: w.word, tr: w.tr })), ...VAULT];
+    const filt = all.filter(it => (vaultCat === "Tümü" || it.cat === vaultCat) && (!q || it.en.toLowerCase().includes(q) || it.tr.toLowerCase().includes(q)));
+    root.innerHTML = back + `<div class="space-y-3">
+      <div class="flex gap-2"><input type="text" data-draft="vault-q" value="${esc(vaultSearch)}" placeholder="Ara..." class="flex-1 bg-[#1e293b] border border-slate-700 rounded-xl px-3.5 py-2.5 outline-none" /><button type="button" data-action="open-overlay" data-overlay="custom-modal" class="tap px-3.5 rounded-xl bg-emerald-500 text-[#0f172a] font-extrabold text-xs">+ Ekle</button></div>
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar">${["Tümü", "Kitaplardan", "Çekirdek Fiiller", "Hazır Kalıplar", "Sokak Dili", "İkili Fiiller"].map(c => `<button type="button" data-action="vault-cat" data-key="${esc(c)}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${vaultCat === c ? "bg-violet-400/20 border-violet-400 text-violet-300" : "bg-[#1e293b] border-slate-700 text-slate-400"}">${esc(c)}</button>`).join("")}</div>
+      <div class="space-y-2">${filt.map(it => `<div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-[10px] text-slate-400">${esc(it.cat)}</div><div class="font-bold text-sm truncate">${esc(it.en)}</div><div class="text-xs text-slate-300 truncate">${esc(it.tr)}</div></div>${aBtn(it.en, "▶")}</div>`).join("")}</div>
+    </div>`;
+  } else if (menuSub === "dialogues") {
+    root.innerHTML = back + `<div class="grid grid-cols-2 gap-2.5">${SCENARIOS.map(sc => `<button type="button" data-action="start-dialogue" data-id="${sc.id}" class="text-left bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-1"><div class="text-2xl">${sc.icon}</div><div class="font-bold text-sm">${esc(sc.title)}</div></button>`).join("")}</div>`;
+  } else if (menuSub === "mistakes") {
+    root.innerHTML = back + `<div class="space-y-2.5"><div class="flex justify-between items-center"><h2 class="font-extrabold text-lg">Hata Defteri</h2>${state.mistakes.length ? `<button type="button" data-action="clear-mistakes" class="text-xs text-rose-400 font-bold">Temizle</button>` : ""}</div>
+      ${!state.mistakes.length ? `<div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-6 text-center text-xs text-slate-400">Kayıtlı hata yok!</div>` : state.mistakes.map(m => `<div class="bg-[#1e293b] border border-rose-500/35 rounded-2xl p-3.5 text-xs space-y-1"><div class="text-[10px] text-amber-300 font-bold">${esc(m.source)}</div><div class="font-bold">${esc(m.prompt)}</div><div class="text-emerald-400">Doğrusu: ${esc(m.ideal)}</div></div>`).join("")}</div>`;
+  } else if (menuSub === "stats") {
+    const acc = state.dailyStats.answered ? Math.round((state.dailyStats.correct / state.dailyStats.answered) * 100) : 0;
+    const topWords = [...state.savedWords].sort((a, b) => (b.lookupCount || 0) - (a.lookupCount || 0)).slice(0, 5);
+    root.innerHTML = back + `<div class="space-y-3"><div class="grid grid-cols-2 gap-2.5">
+      <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4"><div class="text-[11px] text-slate-400">Seri</div><div class="font-extrabold text-2xl text-amber-400">🔥 ${state.streak}</div></div>
+      <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4"><div class="text-[11px] text-slate-400">Toplam XP</div><div class="font-extrabold text-2xl text-sky-400">${state.xp}</div></div>
+      <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4"><div class="text-[11px] text-slate-400">Doğruluk</div><div class="font-extrabold text-2xl text-emerald-400">%${acc}</div></div>
+      <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4"><div class="text-[11px] text-slate-400">Kitaptan Kelime</div><div class="font-extrabold text-2xl text-violet-300">${state.savedWords.length}</div></div>
+    </div>${topWords.length ? `<div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-2"><div class="text-xs font-bold text-amber-300">Kitaptan En Çok Baktıkların</div>${topWords.map(w => `<div class="flex justify-between text-xs"><span class="font-bold">${esc(w.word)}</span><span class="text-slate-400">${w.lookupCount}x</span></div>`).join("")}</div>` : ""}</div>`;
+  } else if (menuSub === "guide") {
+    root.innerHTML = back + `<div class="space-y-2.5"><h2 class="font-extrabold text-lg">Mantık Rehberi (Hocaya Sor)</h2>
+      <div class="space-y-2">${GUIDE_TOPICS.map(([t, ans]) => `<div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-3.5 space-y-1"><div class="font-bold text-xs text-sky-300">${esc(t)}</div><div class="text-xs text-slate-200 leading-relaxed">${esc(ans)}</div></div>`).join("")}</div>
+    </div>`;
+  }
+}
+
+function renderPlacement(root) {
+  const ap = state.activePlacement;
+  if (ap.idx >= PLACEMENT_QS.length) {
+    const total = Math.round((ap.results.reduce((a, r) => a + (r ? r.score : 0), 0) / PLACEMENT_QS.length) * 100);
+    const start = total >= 80 ? 10 : total >= 55 ? 7 : total >= 35 ? 4 : 1;
+    setLevelStart(start);
+    root.innerHTML = `<div class="bg-[#1e293b] border border-slate-700 rounded-3xl p-6 text-center space-y-4">
+      <div class="text-xs font-bold text-emerald-400">SEVİYE TESTİ BİTTİ</div>
+      <h2 class="font-extrabold text-2xl">Puan: %${total}</h2>
+      <p class="text-xs text-slate-300">Önerilen başlangıç: <strong class="text-sky-400">Ders ${start}</strong></p>
+      <button type="button" data-action="open-lesson" data-id="${start}" class="tap w-full rounded-2xl bg-emerald-500 text-[#0f172a] font-extrabold text-sm">Ders ${start}'ten Başla</button>
+    </div>`;
+    return;
+  }
+  const q = PLACEMENT_QS[ap.idx], pct = Math.round((ap.idx / PLACEMENT_QS.length) * 100);
+  let body = "";
+  if (q.type === "match") body = renderMatchBoard(ensureMatch(ap, q), q, "placement");
+  else if (q.type === "builder") {
+    const tiles = q.tokens.map((w, i) => ({ id: "tile_" + i, w }));
+    const placed = (ap.placed || []).map(id => tiles.find(t => t.id === id)).filter(Boolean);
+    const bank = tiles.filter(t => !(ap.placed || []).includes(t.id));
+    body = `<div class="text-xs font-bold text-sky-400 mb-1">Lego Bloklarını Diz</div><div class="font-extrabold text-lg mb-3">${esc(q.prompt)}</div>
+      <div class="min-h-[52px] p-2.5 rounded-2xl bg-[#0f172a] border border-dashed border-slate-600 flex flex-wrap gap-2 mb-3">${placed.map(t => `<button type="button" data-action="b-rem" data-scope="placement" data-id="${t.id}" class="tap px-3 rounded-xl bg-sky-400/20 border border-sky-400 text-sky-300 text-xs font-bold">${esc(t.w)}</button>`).join("")}</div>
+      <div class="flex flex-wrap gap-2 mb-4">${bank.map(t => `<button type="button" data-action="b-add" data-scope="placement" data-id="${t.id}" class="tap px-3.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold">${esc(t.w)}</button>`).join("")}</div>
+      ${!ap.fb ? `<button type="button" data-action="p-check" class="tap w-full rounded-xl bg-sky-400 text-[#0f172a] font-extrabold text-sm">Kontrol Et</button>` : ""}`;
+  } else {
+    body = `<div class="text-xs font-bold text-sky-400 mb-1">${q.dir === "tr2en" ? "Türkçe → İngilizce" : "İngilizce → Türkçe"}</div>
+      <div class="font-extrabold text-lg mb-3">${esc(q.prompt)}</div>
+      ${!ap.fb ? `<input id="p-inp" type="text" data-draft="placement" value="${esc(ap.draft || "")}" placeholder="Cevabını yaz..." class="w-full bg-[#0f172a] border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-sky-400 mb-3" /><button type="button" data-action="p-check" class="tap w-full rounded-xl bg-sky-400 text-[#0f172a] font-extrabold text-sm">Kontrol Et</button>` : ""}`;
+  }
+  root.innerHTML = `<div class="space-y-3"><div class="flex items-center justify-between text-xs"><button type="button" data-action="pause-placement" class="tap px-3 rounded-xl bg-[#1e293b] border border-slate-700 font-bold">Kaydet &amp; Çık</button><span class="font-bold">Soru ${ap.idx + 1}/${PLACEMENT_QS.length}</span></div>
+    <div class="h-2 bg-[#1e293b] rounded-full overflow-hidden"><div class="h-full bg-sky-400" style="width:${pct}%"></div></div>
+    <div class="bg-[#1e293b] border border-slate-700 rounded-3xl p-5 space-y-4">${body}
+      ${ap.fb ? `<div class="p-3.5 rounded-2xl border text-xs space-y-2 ${ap.fb.score >= 0.86 ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-200" : "bg-rose-500/15 border-rose-500/40 text-rose-200"}"><div>${esc(ap.fb.text)}</div><button type="button" data-action="p-next" class="tap w-full rounded-xl bg-sky-400 text-[#0f172a] font-extrabold text-sm">Sonraki Soru →</button></div>` : ""}
+    </div></div>`;
+}
+
+function renderDialogue(root) {
+  const ds = state.activeDialogue, sc = SCENARIOS.find(s => s.id === ds.id);
+  const done = ds.tIdx >= sc.turns.length, t = done ? null : sc.turns[ds.tIdx];
+  root.innerHTML = `<div class="space-y-3"><div class="flex justify-between items-center text-xs"><button type="button" data-action="exit-dlg" class="tap px-3 rounded-xl bg-[#1e293b] border border-slate-700 font-bold">← Geri</button><span class="font-bold">${sc.icon} ${esc(sc.title)}</span></div>
+    <div class="bg-[#1e293b] border border-slate-700 rounded-3xl p-4 space-y-3">
+      ${ds.hist.map(h => `<div class="space-y-1.5"><div class="bg-slate-800 rounded-2xl p-3 text-xs max-w-[88%]">${esc(h.them)}</div><div class="bg-sky-400/15 border border-sky-400/30 rounded-2xl p-3 text-xs max-w-[88%] ml-auto">${esc(h.me)}</div></div>`).join("")}
+      ${!done ? `<div class="bg-[#0f172a] rounded-2xl p-3.5 space-y-2"><div class="font-bold text-sm">${esc(t.them)}</div><div class="text-xs text-slate-400">${esc(t.themTr)}</div>${aBtn(t.them)}</div>
+        <div class="text-xs font-bold text-violet-300">${esc(t.prompt)}</div>
+        ${!ds.fb ? `<input id="dlg-inp" type="text" data-draft="dlg" value="${esc(ds.draft || "")}" placeholder="İngilizce yaz..." class="w-full bg-[#0f172a] border border-slate-700 rounded-xl px-4 py-3 outline-none" /><button type="button" data-action="check-dlg" class="tap w-full rounded-xl bg-violet-400 text-[#0f172a] font-extrabold text-sm">Gönder</button>` : `<div class="p-3 rounded-2xl bg-[#0f172a] border border-slate-700 text-xs space-y-2"><div>${esc(ds.fb.text)}</div><button type="button" data-action="next-dlg" class="tap w-full rounded-xl bg-sky-400 text-[#0f172a] font-extrabold">Devam →</button></div>`}` : `<div class="text-center py-2 space-y-3"><div class="text-3xl">🎉</div><button type="button" data-action="finish-dlg" class="tap w-full rounded-xl bg-emerald-500 text-[#0f172a] font-extrabold text-sm">Tamamla (+25 XP)</button></div>`}
+    </div></div>`;
+}
+
+// ============================================================
+// 9. DELEGATED EVENT LISTENERS (ZERO INLINE HANDLERS)
+// ============================================================
+document.addEventListener("click", (e) => {
+  const bd = e.target.getAttribute && e.target.getAttribute("data-backdrop");
+  if (bd) { closeOverlay(bd); return; }
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const a = btn.dataset.action;
+
+  if (a === "dismiss-banner") document.getElementById("app-banner").classList.add("hidden");
+  else if (a === "open-overlay") openOverlay(btn.dataset.overlay);
+  else if (a === "close-overlay") closeOverlay(btn.dataset.overlay);
+  else if (a === "exec-confirm") { const fn = confirmCb; confirmCb = null; closeOverlay("confirm-modal"); if (fn) fn(); }
+  else if (a === "unlock-ui") emergencyUnlock();
+  else if (a === "switch-tab") {
+    AudioEngine.stop(); closeAllOverlays(); state.activeTab = btn.dataset.tab;
+    if (btn.dataset.tab === "menu") menuSub = "hub";
+    if (btn.dataset.tab === "library") activeReader = null;
+    saveState(); render(); window.scrollTo({ top: 0, behavior: "auto" });
+  } else if (a === "open-menu-sub") { state.activeTab = "menu"; menuSub = btn.dataset.sub; saveState(); render(); window.scrollTo({ top: 0, behavior: "auto" }); }
+  else if (a === "play-audio") AudioEngine.speak(audioMap[btn.dataset.aid] || "", btn.dataset.rate ? Number(btn.dataset.rate) : null, btn, btn.dataset.kid || null);
+  else if (a === "stop-audio") AudioEngine.stop();
+  else if (a === "audio-test") { AudioEngine.speak("Audio test is working great!", 0.9, null, null); setTimeout(() => showToast("Mod: " + AudioEngine.mode, "info"), 1150); }
+  else if (a === "pick-level") {
+    const start = Number(btn.dataset.start); setLevelStart(start); closeOverlay("level-modal");
+    state.activeTab = "lessons"; showToast(`Ders ${start}'ten başlıyorsun!`, "success"); render();
+  } else if (a === "gen-backup-code") {
+    generatedBackupCode = encodeBackupCode(state); copyTextSafe(generatedBackupCode); render();
+  } else if (a === "apply-restore-code" || a === "restore-from-settings") {
+    const inp = document.getElementById(a === "apply-restore-code" ? "restore-code-input" : "settings-restore-inp");
+    try {
+      const parsed = decodeBackupInput(inp ? inp.value : "");
+      state = deepMergeState(parsed);
+      state.activeTab = "today";
+      saveState(); closeOverlay("restore-modal"); render();
+      const lc = Object.keys(state.lessonMastery).length;
+      showToast(`Geri yüklendi: ${lc} ders, ${state.savedWords.length} kelime, ${state.streak} gün seri`, "success");
+    } catch (err) {
+      showToast("Geçersiz yedek kodu veya JSON formatı.", "error");
+    }
+  } else if (a === "export-json") {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "mantik-en-v5-yedek-" + todayISO() + ".json"; link.click();
+    showToast("JSON yedeği indirildi.", "success");
+  } else if (a === "confirm-reset") {
+    askConfirm("Tüm Verileri Sıfırla", "Tüm dersler, kitap ilerlemen ve kayıtlı kelimeler silinecek.", "Hepsini Sil", () => {
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+      state = clone(DEFAULT_STATE); activeReader = null; saveState(); render(); showToast("Sıfırlandı.", "info");
+    });
+  } else if (a === "start-placement") {
+    state.activePlacement = { inProgress: true, paused: false, idx: 0, results: [], match: null, placed: [], draft: "", fb: null };
+    saveState(); render();
+  } else if (a === "pause-placement") {
+    state.activePlacement.inProgress = false; state.activePlacement.paused = true; state.placementCompleted = true; state.activeTab = "today"; saveState(); render();
+  } else if (a === "resume-placement") {
+    state.activePlacement.inProgress = true; state.activePlacement.paused = false; saveState(); render();
+  } else if (a === "match-pick") {
+    const obj = btn.dataset.scope === "lesson" ? state.activeLesson : state.activePlacement;
+    const q = btn.dataset.scope === "lesson" ? obj.items[obj.qIdx] : PLACEMENT_QS[obj.idx];
+    const m = ensureMatch(obj, q);
+    if (m.done.includes(btn.dataset.id)) return;
+    if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
+    m.flash = [];
+    if (btn.dataset.side === "en") m.selEn = m.selEn === btn.dataset.id ? null : btn.dataset.id;
+    else m.selTr = m.selTr === btn.dataset.id ? null : btn.dataset.id;
+    if (m.selEn && m.selTr) {
+      if (m.selEn === m.selTr) {
+        m.done.push(m.selEn); m.selEn = null; m.selTr = null;
+        if (m.done.length >= q.pairs.length) {
+          obj.results[btn.dataset.scope === "lesson" ? obj.qIdx : obj.idx] = { score: 1 };
+          obj.fb = { status: "correct", score: 1, text: "Tüm eşleşmeler doğru!" };
+        }
+        saveState(); render();
+      } else {
+        const eid = m.selEn, tid = m.selTr; m.selEn = null; m.selTr = null; m.flash = ["en:" + eid, "tr:" + tid];
+        saveState(false); render();
+        flashTimer = setTimeout(() => { m.flash = []; render(); }, 380);
+      }
+    } else { saveState(false); render(); }
+  } else if (a === "b-add") {
+    const obj = btn.dataset.scope === "lesson" ? state.activeLesson : state.activePlacement;
+    obj.placed = obj.placed || [];
+    if (!obj.placed.includes(btn.dataset.id)) { obj.placed.push(btn.dataset.id); saveState(false); render(); }
+  } else if (a === "b-rem") {
+    const obj = btn.dataset.scope === "lesson" ? state.activeLesson : state.activePlacement;
+    obj.placed = (obj.placed || []).filter(x => x !== btn.dataset.id); saveState(false); render();
+  } else if (a === "p-check") {
+    const ap = state.activePlacement, q = PLACEMENT_QS[ap.idx];
+    let val = ap.draft || "";
+    if (q.type === "builder") {
+      const tiles = q.tokens.map((w, i) => ({ id: "tile_" + i, w }));
+      val = (ap.placed || []).map(id => tiles.find(t => t.id === id)?.w || "").join(" ");
+    } else { const inp = document.getElementById("p-inp"); if (inp) val = inp.value; }
+    const res = grade({ ...q, dir: q.dir || "tr2en" }, val);
+    ap.results[ap.idx] = { score: res.score }; ap.fb = res; saveState(); render();
+  } else if (a === "p-next") {
+    const ap = state.activePlacement; ap.idx++; ap.match = null; ap.placed = []; ap.draft = ""; ap.fb = null; saveState(); render();
+  } else if (a === "lesson-filter") { lessonsFilter = btn.dataset.key; render(); }
+  else if (a === "locked-toast") showToast("Kilitli! Önceki derste %85 yapmalısın.", "warn");
+  else if (a === "open-lesson") {
+    const id = Number(btn.dataset.id), l = LESSONS.find(x => x.id === id);
+    if (!l) return;
+    const items = l.quiz.map(q => ({ ...q }));
+    state.savedWords.filter(w => w.mastery < 4).slice(0, 2).forEach(bw => items.push({ type: "type", dir: "en2tr", fromBook: true, prompt: bw.word, answer: bw.tr.split("/")[0].trim(), accepted: [bw.tr] }));
+    lessonAllCards = false; state.activeTab = "lessons";
+    state.activeLesson = { inProgress: true, lessonId: id, mode: "learn", cardIdx: 0, warmup: null, items, qIdx: 0, match: null, placed: [], draft: "", fb: null, results: [] };
+    saveState(); render(); window.scrollTo({ top: 0, behavior: "auto" });
+  } else if (a === "exit-lesson") { saveState(); state.activeTab = "today"; render(); }
+  else if (a === "lesson-all-toggle") { lessonAllCards = !lessonAllCards; render(); }
+  else if (a === "lesson-quiz-go") { state.activeLesson.mode = "quiz"; saveState(); render(); }
+  else if (a === "lesson-card-prev") { state.activeLesson.cardIdx = Math.max(0, state.activeLesson.cardIdx - 1); saveState(); render(); }
+  else if (a === "lesson-card-next") {
+    const ls = state.activeLesson, l = LESSONS.find(x => x.id === ls.lessonId);
+    if (ls.cardIdx < l.cards.length - 1) ls.cardIdx++; else ls.mode = "quiz";
+    saveState(); render();
+  } else if (a === "warmup-pick") {
+    state.activeLesson.warmup = Number(btn.dataset.idx); render();
+    showToast(btn.dataset.idx === btn.dataset.key ? "Doğru refleks!" : "Tekrar bak, sınava hazır ol!", btn.dataset.idx === btn.dataset.key ? "success" : "warn");
+  } else if (a === "lesson-check") {
+    const ls = state.activeLesson, q = ls.items[ls.qIdx];
+    let val = ls.draft || "";
+    if (q.type === "builder") {
+      const tiles = q.tokens.map((w, i) => ({ id: "tile_" + i, w }));
+      val = (ls.placed || []).map(id => tiles.find(t => t.id === id)?.w || "").join(" ");
+    } else { const inp = document.getElementById("lq-inp"); if (inp) val = inp.value; }
+    const res = grade({ ...q, dir: q.dir || "tr2en" }, val);
+    ls.fb = res; ls.results.push({ score: res.score });
+    touchDaily(); state.dailyStats.answered++;
+    if (res.score >= 0.86) state.dailyStats.correct++; else addMistake(q.prompt, q.answer, val, res.text, "Ders " + ls.lessonId);
+    saveState(); render();
+  } else if (a === "lesson-next-q") {
+    const ls = state.activeLesson; ls.qIdx++; ls.match = null; ls.placed = []; ls.draft = ""; ls.fb = null; saveState(); render();
+  } else if (a === "lib-filter") { libLevelFilter = btn.dataset.key; render(); }
+  else if (a === "open-book") {
+    state.activeTab = "library"; activeReader = { bookId: btn.dataset.id, chIdx: Number(btn.dataset.idx || 0) };
+    state.library.lastBookId = btn.dataset.id; state.library.lastChIdx = Number(btn.dataset.idx || 0);
+    saveState(); render(); window.scrollTo({ top: 0, behavior: "auto" });
+  } else if (a === "close-reader") { AudioEngine.stop(); activeReader = null; render(); }
+  else if (a === "sent-tr") { const k = btn.dataset.key; readerUI[k] = { ...(readerUI[k] || {}), showTr: !(readerUI[k]?.showTr) }; render(); }
+  else if (a === "sent-try") { const k = btn.dataset.key; readerUI[k] = { ...(readerUI[k] || {}), showTry: !(readerUI[k]?.showTry) }; render(); }
+  else if (a === "sent-check") {
+    const k = btn.dataset.key, b = BOOKS.find(x => x.id === btn.dataset.id);
+    const s = b.chapters[Number(btn.dataset.idx)].sents[Number(btn.dataset.si)];
+    readerUI[k] = { ...(readerUI[k] || {}), showTr: true, fb: scoreTr(readerUI[k]?.draft || "", s.tr) }; render();
+  } else if (a === "complete-chapter") {
+    const b = BOOKS.find(x => x.id === btn.dataset.id), ci = Number(btn.dataset.idx);
+    state.library.completedChapters[b.id + ":" + ci] = true; touchDaily("readDone"); state.xp += 20;
+    if (ci < b.chapters.length - 1) activeReader.chIdx = ci + 1; else { activeReader = null; showToast("Kitap bitti! +20 XP", "success"); }
+    saveState(); render(); window.scrollTo({ top: 0, behavior: "auto" });
+  } else if (a === "tap-word") {
+    const info = lookupWord(btn.dataset.key), b = BOOKS.find(x => x.id === btn.dataset.id);
+    if (!info) return;
+    const sv = state.settings.autoSaveWords ? saveWordFromBook(info, b ? b.title : "Kütüphane") : null;
+    activeWordInfo = info;
+    document.getElementById("word-sheet-body").innerHTML = `
+      <div class="flex justify-between items-start gap-2">
+        <div><span class="px-2 py-0.5 rounded-md bg-sky-400/15 text-sky-300 text-[10px] font-bold">${esc(info.pos)}</span><div class="font-extrabold text-2xl mt-1">${esc(info.lemma)}</div></div>
+        <div class="flex gap-1.5">${aBtn(info.lemma, "Dinle")}<button type="button" data-action="close-overlay" data-overlay="word-sheet" class="tap w-11 h-11 rounded-xl bg-slate-800 font-bold">×</button></div>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-[#0f172a] border border-slate-700"><div class="text-[10px] text-slate-400">Türkçe Anlamı</div><div class="font-extrabold text-base text-emerald-400">${esc(info.tr)}</div></div>
+      <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 text-xs leading-relaxed">${esc(info.usage)}</div>
+      ${sv ? `<div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-[11px] text-amber-200">Bu kelimeye <strong>${sv.lookupCount} kez</strong> baktın — otomatik tekrar listene eklendi.</div>` : ""}
+      <div class="grid grid-cols-2 gap-2">${sv ? `<button type="button" data-action="rm-word" data-key="${esc(info.key)}" class="tap rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold">Tekrardan Çıkar</button>` : `<div></div>`}<button type="button" data-action="close-overlay" data-overlay="word-sheet" class="tap rounded-xl bg-sky-400 text-[#0f172a] text-xs font-extrabold">Okumaya Dön</button></div>`;
+    openOverlay("word-sheet");
+    if (activeReader) render();
+  } else if (a === "rm-word") { state.savedWords = state.savedWords.filter(w => w.key !== btn.dataset.key); saveState(); closeOverlay("word-sheet"); render(); }
+  else if (a === "set-speed") { state.settings.audioSpeed = Number(btn.dataset.key); saveState(); render(); }
+  else if (a === "toggle-listen-reveal") { listenReveal = !listenReveal; render(); }
+  else if (a === "random-passage") {
+    const others = LISTENING.filter(x => x.id !== state.activeListening.passageId);
+    state.activeListening = { passageId: others[Math.floor(Math.random() * others.length)].id, draft: "" };
+    listenReveal = false; listenFeedback = null; saveState(); render();
+  } else if (a === "check-listen") {
+    const p = LISTENING.find(x => x.id === btn.dataset.id);
+    listenReveal = true; listenFeedback = { id: p.id, pct: scoreTr(state.activeListening.draft || "", p.tr).pct };
+    state.xp += 15; saveState(); render();
+  } else if (a === "srs-reveal") { state.activeSrs = { rev: true }; render(); }
+  else if (a === "srs-rate") {
+    const ok = btn.dataset.idx === "1", isBook = btn.dataset.id === "book";
+    const arr = isBook ? state.savedWords : state.srsQueue;
+    const item = arr.find(x => (isBook ? x.key : x.id) === btn.dataset.key);
+    if (item) {
+      if (ok) { item.box = Math.min(4, (item.box || 0) + 1); item.mastery = Math.min(4, (item.mastery || 0) + 1); item.nextDue = Date.now() + SRS_MS[item.box]; state.xp += 8; }
+      else { item.box = 0; item.nextDue = Date.now() + SRS_MS[0]; }
+    }
+    touchDaily("warmupDone"); state.activeSrs = null; saveState(); render();
+  } else if (a === "vault-cat") { vaultCat = btn.dataset.key; render(); }
+  else if (a === "clear-mistakes") { state.mistakes = []; saveState(); render(); }
+  else if (a === "start-dialogue") {
+    const sc = SCENARIOS.find(s => s.id === btn.dataset.id);
+    state.activeDialogue = { inProgress: true, id: sc.id, tIdx: 0, hist: [], draft: "", fb: null };
+    saveState(); render(); AudioEngine.speak(sc.turns[0].them);
+  } else if (a === "exit-dlg") { state.activeDialogue = null; saveState(); render(); }
+  else if (a === "check-dlg") {
+    const ds = state.activeDialogue, sc = SCENARIOS.find(s => s.id === ds.id), t = sc.turns[ds.tIdx];
+    const inp = document.getElementById("dlg-inp"); if (inp) ds.draft = inp.value;
+    ds.fb = grade({ prompt: t.prompt, answer: t.answer, accepted: t.accepted, dir: "tr2en" }, ds.draft); saveState(); render();
+  } else if (a === "next-dlg") {
+    const ds = state.activeDialogue, sc = SCENARIOS.find(s => s.id === ds.id), t = sc.turns[ds.tIdx];
+    ds.hist.push({ them: t.them, me: ds.draft || t.answer }); ds.tIdx++; ds.draft = ""; ds.fb = null; saveState(); render();
+  } else if (a === "finish-dlg") { touchDaily("dialogueDone"); state.xp += 25; state.activeDialogue = null; saveState(); showToast("Diyalog tamam! +25 XP", "success"); render(); }
+});
+
+document.addEventListener("input", (e) => {
+  const sk = e.target.getAttribute && e.target.getAttribute("data-draft-sent");
+  if (sk) { readerUI[sk] = { ...(readerUI[sk] || {}), draft: e.target.value }; return; }
+  const k = e.target.getAttribute && e.target.getAttribute("data-draft");
+  if (!k) return;
+  if (k === "placement" && state.activePlacement) { state.activePlacement.draft = e.target.value; saveState(false); }
+  else if (k === "lesson" && state.activeLesson) { state.activeLesson.draft = e.target.value; saveState(false); }
+  else if (k === "dlg" && state.activeDialogue) { state.activeDialogue.draft = e.target.value; saveState(false); }
+  else if (k === "listening") { state.activeListening.draft = e.target.value; saveState(false); }
+  else if (k === "vault-q") { vaultSearch = e.target.value; render(); }
+});
+
+document.addEventListener("change", (e) => {
+  if (e.target && e.target.id === "import-json") {
+    const f = e.target.files?.[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try { state = deepMergeState(JSON.parse(r.result)); state.activeTab = "today"; saveState(); render(); showToast("JSON yedeği yüklendi!", "success"); }
+      catch (err) { showToast("Geçersiz JSON dosyası.", "error"); }
+    };
+    r.readAsText(f);
+  }
+});
+
+document.getElementById("custom-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const en = document.getElementById("cc-en").value.trim(), tr = document.getElementById("cc-tr").value.trim(), cat = document.getElementById("cc-cat").value;
+  if (!en || !tr) return;
+  state.customVocab.unshift({ id: "cv_" + Date.now(), en, tr, cat });
+  state.srsQueue.push({ id: "sr_" + Date.now(), en, tr, cat, box: 0, nextDue: Date.now() });
+  document.getElementById("cc-en").value = ""; document.getElementById("cc-tr").value = "";
+  saveState(); closeOverlay("custom-modal"); showToast("Eklendi!", "success"); render();
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  render();
+  if (migratedBannerMsg) showBanner(migratedBannerMsg, false);
+  else if (state.activePlacement && state.activePlacement.inProgress) showBanner(`Kaldığın yerden devam edildi · Soru ${state.activePlacement.idx + 1}/${PLACEMENT_QS.length}`, false);
+  else if (state.activeLesson && state.activeLesson.inProgress) showBanner(`Kaldığın dersten devam edildi · Ders ${state.activeLesson.lessonId}`, false);
+});
+</script>
+</body>
+</html>
+```
